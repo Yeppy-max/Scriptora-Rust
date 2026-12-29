@@ -1,10 +1,10 @@
 """Pornirea animată și fereastra de instalare, cu clicuri și taste pe un ecran virtual.
-Rulare, din folderul proiectului: xvfb-run -a -s "-screen 0 1280x800x24" python3 rust/tests/test_setup.py"""
+Rulare, din folderul proiectului: xvfb-run -a -s "-screen 0 1280x800x24" python3 tests/test_setup.py"""
 import json, os, shutil, subprocess, sys, tempfile, time, urllib.request
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, ROOT + "/tests")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import demo_bible
 from xtest import X
-EXE = os.environ.get("SCRIPTORA_ENGINE", ROOT + "/rust/target/release/scriptora"); D = tempfile.mkdtemp(); PORT = 8741; RES = []; SH = os.environ.get("SHOTS"); x = X(); TR = D + "/urma"
+EXE = os.environ.get("SCRIPTORA_ENGINE", ROOT + "/target/release/scriptora"); D = tempfile.mkdtemp(); PORT = 8741; RES = []; SH = os.environ.get("SHOTS"); x = X(); TR = D + "/urma"
 def ok(n, v, info=""): RES.append(bool(v)); print(("  ok  " if v else "  NU  ") + n + ("" if v else "   → " + str(info)[:700]), flush=True)
 def shot(n): SH and subprocess.run(["import", "-window", "root", "-depth", "8", SH + "/" + n + ".png"])
 def until(f, t=6):

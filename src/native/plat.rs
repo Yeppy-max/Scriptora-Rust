@@ -10,6 +10,7 @@ pub struct Mods {
     pub meta: bool,
 }
 #[derive(Clone, PartialEq, Debug)]
+#[cfg_attr(droid, allow(dead_code))] // un telefon nu are rotiță și nici butonul de închidere
 pub enum Ev {
     /// `name`: numele tastei, ca în scurtături („A”, „ArrowUp”, „Enter”, „F5”); `text`: ce se scrie.
     Key { name: String, text: String, mods: Mods },
@@ -23,6 +24,9 @@ pub enum Ev {
     Focus(bool),
     Close,
     Paste(String),
+    /// Tastatura telefonului: textul întreg al câmpului și selecția, în octeți.
+    #[cfg_attr(not(droid), allow(dead_code))]
+    Ime { text: String, cur: usize, sel: usize },
     Drop(Vec<PathBuf>),
 }
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -66,6 +70,7 @@ pub fn combo(name: &str, m: Mods) -> String {
 }
 /// Adresele din text/uri-list, ca fișiere.
 #[cfg_attr(windows, allow(dead_code))]
+#[cfg_attr(any(droid, windows, target_os = "macos"), allow(dead_code))]
 pub fn uris(s: &str) -> Vec<PathBuf> {
     s.lines().filter_map(|l| l.trim().strip_prefix("file://")).map(|l| { let p = l.find('/').map(|i| &l[i..]).unwrap_or(l); PathBuf::from(crate::util::percent_decode(p, false)) }).collect()
 }

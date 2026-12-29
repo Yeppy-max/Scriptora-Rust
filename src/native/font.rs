@@ -653,7 +653,7 @@ fn dirs() -> Vec<PathBuf> {
         v.extend(env("LOCALAPPDATA").map(|p| p.join("Microsoft\\Windows\\Fonts")));
         return v;
     }
-    let mut v: Vec<PathBuf> = ["/usr/share/fonts", "/usr/local/share/fonts", "/run/host/fonts", "/System/Library/Fonts", "/Library/Fonts"].iter().map(PathBuf::from).collect();
+    let mut v: Vec<PathBuf> = ["/usr/share/fonts", "/usr/local/share/fonts", "/run/host/fonts", "/System/Library/Fonts", "/Library/Fonts", "/system/fonts", "/product/fonts"].iter().map(PathBuf::from).collect();
     if let Some(h) = env("HOME") {
         v.extend([".local/share/fonts", ".fonts", "Library/Fonts"].iter().map(|d| h.join(d)));
     }

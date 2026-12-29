@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Face fișierele gata de dat mai departe, în rust/dist:
+# Face fișierele gata de dat mai departe, în dist:
 #   bash pack.sh             Linux:   Scriptora-<versiune>-x86_64.AppImage și executabilul simplu
 #   bash pack.sh --windows   și Windows 10/11: Scriptora-Setup-<versiune>-x64.exe (instalator) și Scriptora-<versiune>-x64.exe (fără instalare)
 # Nu descarcă nimic în afară de uneltele Rust pentru Windows. Pe Windows, în Git Bash, face direct fișierele de Windows.

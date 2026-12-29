@@ -72,7 +72,7 @@ fn smart_json(b: &Bible, hs: &[SmartHit]) -> Json {
     };
     Json::Arr(hs.iter().map(one).collect())
 }
-fn lookup(bible: Option<Arc<Bible>>, q: &str) -> Json {
+pub fn lookup(bible: Option<Arc<Bible>>, q: &str) -> Json {
     let q = q.trim();
     if q.is_empty() {
         return terr("Introdu o referință sau cuvinte cheie.");
@@ -142,7 +142,7 @@ fn lan_route(app: &Arc<App>, req: &Request, m: &str, p: &str) -> Option<Res<Out>
         ("GET", "/api/state") => Ok(Out::Json(app.lock().payload(true))),
         ("GET", "/api/events") => {
             let k = req.q("pin").filter(|k| !k.is_empty()).and_then(|k| app.lan.auth(app, k).ok());
-            Ok(Out::Sse(Who { lan: true, panel: false, live: false, trusted: k.is_some(), phone: k.flatten().map(|p| p.id) }))
+            Ok(Out::Sse(Who { lan: true, trusted: k.is_some(), phone: k.flatten().map(|p| p.id), ..Default::default() }))
         }
         ("GET", "/api/me") => pin().map(|p| Out::Json(jobj! { "ok" => true, "version" => crate::VERSION, "phone" => Phone::brief(p.as_ref()) })),
         ("POST", "/api/pair") => pin().and_then(|p| {

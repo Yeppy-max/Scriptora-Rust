@@ -75,6 +75,7 @@ pub enum Modal {
     Ask { title: String, hint: String, val: String, then: Option<Then<String>> },
     Song { id: String, title: String, body: String },
     Palette(Cmdr),
+    #[cfg_attr(droid, allow(dead_code))] // pe Android alege telefonul
     Pick(Picker),
     Color(Hue),
     Progress { title: String, p: Arc<Progress> },
@@ -182,12 +183,22 @@ impl Panel {
     }
     /// Alege fișiere sau un folder. Ultimul loc folosit se ține minte.
     pub fn pick(&mut self, title: &str, exts: &[&str], folder: bool, many: bool, then: impl FnOnce(&mut Panel, Vec<PathBuf>) + 'static) {
+        #[cfg(droid)]
+        {
+            // pe telefon fișierele se aleg cu fereastra sistemului; ele ajung copiate în folderul aplicației
+            let _ = title;
+            self.picking = Some(Box::new(then));
+            return self.phone(&format!("alege {}\n{}", if folder { "folder" } else if many { "fisiere" } else { "fisier" }, exts.join(" ")));
+        }
+        #[cfg(not(droid))]
+        {
         let mut p = Picker { title: title.into(), dir: PathBuf::new(), exts: exts.iter().map(|e| e.to_string()).collect(), folder, many, list: Vec::new(), sel: Vec::new(), path: String::new(), hidden: 0, then: Some(Box::new(then)) };
         let last = PathBuf::from(self.pf.t("lastDir"));
         let d = if last.is_dir() && !self.pf.t("lastDir").is_empty() { last } else { places().into_iter().find(|x| x.0 == "Descărcări").map(|x| x.1).unwrap_or_else(home) };
         p.go(d);
         self.ui.scroll_top(id("fs"));
         self.modal(Modal::Pick(p));
+        }
     }
     pub fn pick_color(&mut self, at: Rect, c: Color, set: impl Fn(&mut Panel, Color) + 'static) {
         let (h, s, v) = to_hsv(c);
@@ -274,6 +285,18 @@ impl Panel {
     }
     /// Salvează un fișier text într-un folder ales.
     pub fn save_as(&mut self, name: &str, text: String) {
+        #[cfg(droid)]
+        {
+            let f = self.eng.0.lock().paths.data.join("export").join(name);
+            let r = std::fs::create_dir_all(f.parent().unwrap_or(&f)).and_then(|_| std::fs::write(&f, text));
+            match r { Ok(()) => self.phone(&format!("salveaza {}", f.display())), Err(e) => self.fail(format!("Nu am putut salva: {}", e)) }
+            return;
+        }
+        #[cfg(not(droid))]
+        self.save_in(name, text);
+    }
+    #[cfg(not(droid))]
+    fn save_in(&mut self, name: &str, text: String) {
         let name = name.to_string();
         self.pick("Alege folderul în care se salvează", &[], true, false, move |p, d| {
             let mut f = d[0].join(&name);
@@ -469,7 +492,10 @@ impl Panel {
         if let Some(x) = f.iter().find(|p| is(p, &["xml"])) {
             return self.stage_bible(x.clone());
         }
-        if self.welcome.is_some() {
+        if let Some(x) = f.iter().find(|p| is(p, &["json"])) {
+            return self.ask_profile(x);
+        }
+        if self.welcome.is_some() && self.mob.is_none() {
             return self.fail("Trage aici un fișier Zefania XML.");
         }
         if f.iter().any(|p| is(p, &["scriptora"])) {
@@ -535,14 +561,16 @@ impl Panel {
     fn row(&mut self, r: Rect, key: Id, b: &[Btn], ok: bool) -> Option<usize> {
         let mut out = None;
         let mut x = r.right();
+        let all: f32 = b.iter().map(|b| self.ui.btn_w(&b.label, false, 13.5).max(84.0) + 8.0).sum::<f32>() - 8.0;
+        let fit = (r.w / all).min(1.0); // pe telefon, multe butoane se strâng
         for (i, b) in b.iter().enumerate().rev() {
-            let w = self.ui.btn_w(&b.label, false, 13.5).max(84.0);
+            let w = self.ui.btn_w(&b.label, false, 13.5).max(84.0) * fit;
             x -= w;
             let on = ok || !b.needs;
             if self.ui.button_en(sub(key, i), rect(x, r.y, w, 36.0), &b.label, None, b.kind, 13.5, on) || (on && b.kind == Kind::Go && self.ui.hit("Enter")) {
                 out = Some(i);
             }
-            x -= 8.0;
+            x -= 8.0 * fit;
         }
         out
     }
@@ -796,6 +824,8 @@ impl Panel {
                 }
                 let hu = rect(r.x + 12.0, sv.bottom() + 12.0, w - 24.0, 16.0);
                 self.ui.grad(&hu, 8.0, 90.0, &[0, 60, 120, 180, 240, 300, 360].map(|h| hsv(h as f32 % 360.0, 1.0, 1.0)));
+                self.ui.direct(&sv, false);
+                self.ui.direct(&hu, false);
                 let (_, a, _) = self.ui.press(sub(key, 1), &sv);
                 let (_, b, _) = self.ui.press(sub(key, 2), &hu);
                 let (mx, my) = self.ui.mouse;

@@ -10,6 +10,7 @@ pub mod gfx;
 pub mod icons;
 pub mod img;
 pub mod live;
+pub mod mobil;
 pub mod pack;
 pub mod panel;
 pub mod plat;
@@ -26,15 +27,20 @@ pub mod view;
 pub mod win32;
 #[cfg(any(windows, feature = "wincheck"))]
 pub use win32 as sys;
-#[cfg(all(unix, not(target_os = "macos"), not(feature = "wincheck"), not(feature = "maccheck")))]
+#[cfg(all(unix, not(target_os = "macos"), not(feature = "wincheck"), not(feature = "maccheck"), not(droid)))]
 pub mod x11;
-#[cfg(all(unix, not(target_os = "macos"), not(feature = "wincheck"), not(feature = "maccheck")))]
+#[cfg(all(unix, not(target_os = "macos"), not(feature = "wincheck"), not(feature = "maccheck"), not(droid)))]
 pub use x11 as sys;
 
 #[cfg(any(all(target_os = "macos", not(feature = "wincheck")), feature = "maccheck"))]
 pub mod stub;
 #[cfg(any(all(target_os = "macos", not(feature = "wincheck")), feature = "maccheck"))]
 pub use stub as sys;
+
+#[cfg(droid)]
+pub mod droid;
+#[cfg(droid)]
+pub use droid as sys;
 
 /// Pe Windows, programele pornite în fundal nu deschid o fereastră neagră.
 pub fn hide_console(_c: &mut std::process::Command) {

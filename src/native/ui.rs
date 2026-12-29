@@ -44,6 +44,9 @@ impl Hash {
     }
 }
 const CELL: i32 = 64;
+/// Cât ține o apăsare lungă (ms) și cât se poate mișca degetul fără să deruleze.
+const LONG: u64 = 480;
+const SLOP: f32 = 9.0;
 
 /// Un paragraf împărțit pe rânduri.
 pub struct Para {
@@ -69,6 +72,34 @@ pub struct Scroll {
     pub to: f32,
     pub max: f32,
     grab: Option<f32>,
+}
+/// Un deget pe ecran: încă nu se știe dacă apasă sau derulează.
+struct Finger {
+    from: (f32, f32),
+    last: (f32, f32),
+    at: Instant,
+    what: Touch,
+    trail: Vec<(Instant, f32)>,
+}
+#[derive(Clone, Copy, PartialEq)]
+enum Touch {
+    Wait,
+    Pan,
+    /// Glisoare, desen: mișcarea ajunge direct la element.
+    Direct,
+    /// A oprit o derulare sau a fost apăsare lungă: ridicarea nu mai e clic.
+    Done,
+}
+/// Câmpul în care se scrie acum, pentru tastatura telefonului.
+#[derive(Clone, PartialEq, Debug)]
+pub struct Field {
+    pub id: Id,
+    pub text: String,
+    pub cur: usize,
+    pub sel: usize,
+    pub multi: bool,
+    /// Crește la fiecare atingere a câmpului: tastatura închisă de om se deschide din nou.
+    pub taps: u32,
 }
 struct Anim {
     from: f32,
@@ -140,6 +171,21 @@ pub struct Ui {
     pub wheel: (f32, f32),
     /// Zona pe care a început gestul de derulare: îl ține până la o pauză, chiar dacă sub mouse ajunge altă listă.
     pub latch: Option<(Id, Instant, (f32, f32))>,
+    /// Ecran tactil: degetul derulează, apăsarea scurtă e clic, cea lungă deschide alte acțiuni.
+    pub touch: bool,
+    finger: Option<Finger>,
+    pan: f32,
+    pan_from: (f32, f32),
+    pan_id: Option<Id>,
+    lift: Option<f32>,
+    fling: Option<(Id, f32)>,
+    /// Apăsare lungă, în acest cadru, la poziția `mouse`.
+    pub long: bool,
+    grabs: Vec<(u8, Rect, bool)>,
+    /// Câmpul activ, după cum s-a desenat ultima oară.
+    pub field: Option<Field>,
+    typed: Option<(String, usize, usize)>,
+    taps: u32,
     pub keys: Vec<KeyEv>,
     pub paste: Option<String>,
     pub window_focus: bool,
@@ -188,7 +234,7 @@ impl Ui {
         let now = Instant::now();
         Ui {
             fonts: Fonts::new(), scale, w: 0.0, h: 0.0, p: Pal::default(), fs: 14.0, rad: 14.0, shadow: true, motion: 1.0, items: Vec::new(), cells: Vec::new(), clip: [0; 4], shapes: HashMap::new(), paras: HashMap::new(), icons: HashMap::new(), anims: HashMap::new(),
-            scrolls: HashMap::new(), edits: HashMap::new(), frame: 0, now, dt: 0.016, t0: now, mouse: (-1.0, -1.0), down: false, pressed: false, released: false, right: false, clicks: 0, mods: Mods::default(), wheel: (0.0, 0.0), latch: None, keys: Vec::new(), paste: None, window_focus: true,
+            scrolls: HashMap::new(), edits: HashMap::new(), frame: 0, now, dt: 0.016, t0: now, mouse: (-1.0, -1.0), down: false, pressed: false, released: false, right: false, clicks: 0, mods: Mods::default(), wheel: (0.0, 0.0), latch: None, touch: false, finger: None, pan: 0.0, pan_from: (0.0, 0.0), pan_id: None, lift: None, fling: None, long: false, grabs: Vec::new(), field: None, typed: None, taps: 0, keys: Vec::new(), paste: None, window_focus: true,
             active: 0, focus: 0, grab: (0.0, 0.0), enter: 0, layer: 0, overs: Vec::new(), stack: Vec::new(), blocks: Vec::new(), old_blocks: Vec::new(), cursor: Cursor::Arrow, copy: None, want_paste: false, tip: None, tip_show: None, again: None, menu: None, order: Vec::new(), old_order: Vec::new(), last_input: now, input: false, menu_keys: Vec::new(), menu_css: Vec::new(), trace: std::env::var_os("SCRIPTORA_TRACE").map(|_| Vec::new()),
         }
     }
@@ -210,13 +256,24 @@ impl Ui {
         self.again = None;
         self.enter = 0;
         self.tip_show = None;
+        self.grabs.clear();
+        self.field = None;
+        if let Some(f) = self.finger.as_mut().filter(|f| f.what == Touch::Wait) {
+            let t = f.at.elapsed().as_millis() as u64;
+            if t >= LONG {
+                f.what = Touch::Done;
+                self.long = true;
+            } else {
+                self.wake(LONG + 1 - t);
+            }
+        }
         if self.pressed || !self.keys.is_empty() {
             self.last_input = self.now;
         }
         if self.menu.is_some() {
             self.menu_keys = std::mem::take(&mut self.keys); // cât timp e deschisă o listă, tastele sunt ale ei
         }
-        self.input = !self.menu_keys.is_empty() || self.pressed || self.released || self.right || !self.keys.is_empty() || self.paste.is_some() || self.wheel != (0.0, 0.0);
+        self.input = self.long || self.typed.is_some() || !self.menu_keys.is_empty() || self.pressed || self.released || self.right || !self.keys.is_empty() || self.paste.is_some() || self.wheel != (0.0, 0.0);
         if self.frame % 600 == 0 {
             let f = self.frame;
             self.shapes.retain(|_, v| f - v.2 < 600);
@@ -238,7 +295,15 @@ impl Ui {
         if self.released {
             self.active = 0;
         }
+        if self.touch && self.finger.is_none() || self.long {
+            self.mouse = (-1.0, -1.0); // degetul s-a ridicat: nimic nu mai e „sub mouse”
+        }
         (self.pressed, self.released, self.right, self.clicks, self.wheel) = (false, false, false, 0, (0.0, 0.0));
+        (self.long, self.pan, self.typed) = (false, 0.0, None);
+        if let Some(v) = self.lift.take() {
+            self.fling = self.pan_id.take().filter(|_| v.abs() > 60.0 && self.motion > 0.0).map(|i| (i, v.clamp(-6000.0, 6000.0)));
+            self.wake(0);
+        }
         self.keys.clear();
         self.paste = None;
         let (cw, ch) = ((f.w as i32 + CELL - 1) / CELL, (f.h as i32 + CELL - 1) / CELL);
@@ -294,7 +359,17 @@ impl Ui {
     /// Mouse-ul, tastele și focusul, așa cum vin de la sistem.
     pub fn event(&mut self, e: Ev) {
         let s = self.scale;
+        if self.touch {
+            match e {
+                Ev::Down { x, y, btn: 1, .. } => return self.finger_down(x / s, y / s),
+                Ev::Move(x, y) => return self.finger_move(x / s, y / s),
+                Ev::Up { x, y, btn: 1 } => return self.finger_up(x / s, y / s),
+                Ev::Leave => return,
+                _ => {}
+            }
+        }
         match e {
+            Ev::Ime { text, cur, sel } => self.typed = Some((text, cur, sel)),
             Ev::Move(x, y) => self.mouse = (x / s, y / s),
             Ev::Leave => if !self.down { self.mouse = (-1.0, -1.0) },
             Ev::Down { x, y, btn, mods, clicks } => {
@@ -306,11 +381,108 @@ impl Ui {
             Ev::Wheel { x, y, dx, dy, mods } => { self.mouse = (x / s, y / s); self.mods = mods; self.wheel.0 += dx; self.wheel.1 += dy }
             Ev::Key { name, text, mods } => { self.mods = mods; self.keys.push(KeyEv { name, text, mods, used: false }) }
             Ev::Paste(t) => self.paste = Some(t),
+            #[cfg(droid)]
+            Ev::Focus(false) => self.finger_lost(),
             Ev::Focus(f) => { self.window_focus = f; if !f { self.down = false; self.active = 0 } }
             Ev::Drop(_) | Ev::Close | Ev::Resize(..) | Ev::Expose => {}
         }
         self.wake(0);
     }
+    // ---------------------------------------------------------------- degetul
+    fn finger_down(&mut self, x: f32, y: f32) {
+        let caught = self.fling.take().is_some();
+        let top = self.blocks.iter().filter(|b| b.1.has(x, y)).map(|b| b.0).max().unwrap_or(0);
+        let direct = self.grabs.iter().any(|(l, r, wide)| !wide && *l >= top && r.has(x, y));
+        self.mouse = (x, y);
+        self.mods = Mods::default();
+        if direct {
+            (self.down, self.pressed, self.clicks) = (true, true, 1);
+        }
+        let now = Instant::now();
+        self.finger = Some(Finger { from: (x, y), last: (x, y), at: now, what: if direct { Touch::Direct } else if caught { Touch::Done } else { Touch::Wait }, trail: vec![(now, y)] });
+        self.wake(0);
+    }
+    fn finger_move(&mut self, x: f32, y: f32) {
+        let f = match &mut self.finger {
+            Some(f) => f,
+            None => return,
+        };
+        let (dx, dy) = ((x - f.from.0).abs(), (y - f.from.1).abs());
+        let slop = dx.max(dy) > SLOP;
+        match f.what {
+            Touch::Direct => self.mouse = (x, y),
+            Touch::Wait | Touch::Done if slop => {
+                let top = self.blocks.iter().filter(|b| b.1.has(f.from.0, f.from.1)).map(|b| b.0).max().unwrap_or(0);
+                if f.what == Touch::Wait && dx > dy && self.grabs.iter().any(|(l, r, wide)| *wide && *l >= top && r.has(f.from.0, f.from.1)) {
+                    f.what = Touch::Direct;
+                    self.mouse = (x, f.from.1);
+                    (self.down, self.pressed, self.clicks) = (true, true, 1);
+                } else {
+                    f.what = Touch::Pan;
+                    self.pan_from = f.from;
+                    self.pan_id = None;
+                    self.mouse = (-1.0, -1.0);
+                }
+            }
+            Touch::Pan => {
+                self.pan += f.last.1 - y;
+                let now = Instant::now();
+                f.trail.push((now, y));
+                f.trail.retain(|t| now - t.0 < Duration::from_millis(100));
+            }
+            _ => {}
+        }
+        f.last = (x, y);
+        self.wake(0);
+    }
+    fn finger_up(&mut self, x: f32, y: f32) {
+        let f = match self.finger.take() {
+            Some(f) => f,
+            None => return,
+        };
+        match f.what {
+            Touch::Direct => {
+                self.mouse = (x, y);
+                (self.down, self.released) = (false, true);
+            }
+            Touch::Wait => {
+                self.mouse = f.from;
+                (self.pressed, self.released, self.clicks) = (true, true, 1);
+            }
+            Touch::Pan => {
+                // viteza din ultima zecime de secundă; dacă degetul s-a oprit înainte să se ridice, nu mai alunecă
+                let now = Instant::now();
+                let v = match f.trail.first() {
+                    Some(a) if now - a.0 < Duration::from_millis(100) && now - f.trail[f.trail.len() - 1].0 < Duration::from_millis(50) => (a.1 - f.last.1) / (now - a.0).as_secs_f32().max(0.008),
+                    _ => 0.0,
+                };
+                self.lift = Some(v);
+            }
+            Touch::Done => self.mouse = (-1.0, -1.0),
+        }
+        self.wake(0);
+    }
+    /// Degetul a plecat fără să se ridice (sistemul a luat gestul): nimic nu se apasă.
+    #[cfg(droid)]
+    pub fn finger_lost(&mut self) {
+        self.finger = None;
+        (self.down, self.pressed, self.active) = (false, false, 0);
+        self.mouse = (-1.0, -1.0);
+        self.wake(0);
+    }
+    /// Elementul de aici se mișcă odată cu degetul. `wide`: doar pe orizontală, ca pagina să se poată derula peste el.
+    pub fn direct(&mut self, r: &Rect, wide: bool) {
+        if self.touch && self.visible(r) {
+            self.grabs.push((self.layer, *r, wide));
+        }
+    }
+    pub fn panning(&self) -> bool {
+        self.finger.as_ref().map(|f| f.what == Touch::Pan).unwrap_or(false)
+    }
+    pub fn long_on(&self, r: &Rect) -> bool {
+        self.long && self.hover(r)
+    }
+
     /// Clicul de acum a fost folosit: ce se deschide în urma lui nu îl mai vede.
     pub fn swallow(&mut self) {
         (self.pressed, self.released, self.clicks) = (false, false, 0);
@@ -536,7 +708,9 @@ impl Ui {
         t
     }
     pub fn hover(&self, r: &Rect) -> bool {
-        let (x, y) = self.mouse;
+        self.at(self.mouse, r)
+    }
+    fn at(&self, (x, y): (f32, f32), r: &Rect) -> bool {
         let (px, py) = (x * self.scale, y * self.scale);
         r.has(x, y) && px >= self.clip[0] as f32 && py >= self.clip[1] as f32 && px < self.clip[2] as f32 && py < self.clip[3] as f32 && !self.old_blocks.iter().any(|(l, b)| *l > self.layer && b.has(x, y))
     }
@@ -556,7 +730,7 @@ impl Ui {
     }
     pub fn tip(&mut self, i: Id, r: &Rect, s: &str) {
         self.note(r, s);
-        if s.is_empty() || !self.hover(r) || self.down {
+        if s.is_empty() || !self.hover(r) || self.down || self.touch {
             if self.tip.map(|t| t.0) == Some(i) {
                 self.tip = None;
             }
@@ -670,7 +844,9 @@ impl Ui {
     }
     /// Cursor orizontal. Întoarce valoarea nouă cât timp se trage de el.
     pub fn slider(&mut self, i: Id, r: Rect, v: f32, min: f32, max: f32, step: f32) -> Option<f32> {
-        let (h, held, _) = self.press(i, &r);
+        self.direct(&r, true);
+        let (h, held, click) = self.press(i, &r);
+        let held = held || click && self.touch;
         let k = ((v - min) / (max - min)).clamp(0.0, 1.0);
         let p = self.p;
         let y = r.y + r.h / 2.0;
@@ -830,7 +1006,22 @@ impl Ui {
             s.y += d * (1.0 - (-22.0 * self.dt).exp());
             self.wake(0);
         }
+        if self.touch {
+            if self.pan_id == Some(i) && self.pan != 0.0 {
+                s.y += self.pan;
+                s.to = s.y;
+                self.pan = 0.0;
+            }
+            if let Some((_, v)) = self.fling.filter(|f| f.0 == i) {
+                s.y = (s.y + v * self.dt).clamp(0.0, s.max);
+                s.to = s.y;
+                let v = v * (-2.4 * self.dt).exp();
+                self.fling = if v.abs() < 20.0 || s.y <= 0.0 || s.y >= s.max { None } else { Some((i, v)) };
+                self.wake(0);
+            }
+        }
         s.y = s.y.clamp(0.0, s.max);
+        s.to = s.to.clamp(0.0, s.max);
         let sy = (s.y * self.scale).round() / self.scale;
         let bar = rect(r.right() - 9.0, r.y, 9.0, r.h);
         let mut hot = false;
@@ -838,7 +1029,7 @@ impl Ui {
             let th = (r.h * r.h / content).max(28.0);
             let ty = r.y + (r.h - th) * s.y / s.max;
             let bid = sub(i, 77);
-            if (self.hover(&bar) && self.active == 0) || self.active == bid {
+            if (self.hover(&bar) && self.active == 0 && !self.touch) || self.active == bid {
                 hot = true;
                 if self.pressed && self.active == 0 {
                     self.active = bid;
@@ -888,6 +1079,15 @@ impl Ui {
                 self.latch = Some((i, self.now, self.mouse));
                 self.wheel.1 = 0.0;
             }
+        }
+        // gestul îl ia zona cea mai din interior de sub deget, dacă are unde merge în direcția aceea
+        if self.touch && self.pan != 0.0 && self.pan_id.is_none() && s.max > 0.0 && self.at(self.pan_from, &r) && (if self.pan > 0.0 { s.y < s.max } else { s.y > 0.0 }) {
+            self.pan_id = Some(i);
+            s.y = (s.y + self.pan).clamp(0.0, s.max);
+            s.to = s.y;
+            self.pan = 0.0;
+            self.scrolls.insert(i, s);
+            self.wake(0);
         }
         self.clip = clip;
         if s.max > 0.0 {
@@ -989,6 +1189,7 @@ impl Ui {
         if over && self.pressed && self.active == 0 {
             self.active = i;
             self.focus = i;
+            self.taps += 1;
             let k = locate(self, s, &e, self.mouse.0, self.mouse.1);
             e.cur = k;
             if !self.mods.shift {
@@ -1009,6 +1210,13 @@ impl Ui {
         }
         let mut changed = false;
         let mut moved = false;
+        if let Some((t, cur, sel)) = if self.focus == i { self.typed.take() } else { None } {
+            moved = true;
+            changed = t != *s;
+            *s = t;
+            (e.cur, e.sel) = (fix(s, cur), fix(s, sel));
+            self.last_input = self.now;
+        }
         if self.focus == i {
             let keys = std::mem::take(&mut self.keys);
             let mut out = Vec::new();
@@ -1148,6 +1356,9 @@ impl Ui {
         if changed {
             self.last_input = self.now;
             self.wake(0);
+        }
+        if self.focus == i && self.touch {
+            self.field = Some(Field { id: i, text: s.clone(), cur: e.cur, sel: e.sel, multi, taps: self.taps });
         }
         self.edits.insert(i, e);
         changed

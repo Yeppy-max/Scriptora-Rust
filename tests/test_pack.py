@@ -1,5 +1,5 @@
 """Fișierele făcute de pack.sh. Cititorul de squashfs de aici e scris separat, după specificație.
-Rulare, după bash rust/pack.sh: xvfb-run -a python3 rust/tests/test_pack.py"""
+Rulare, după bash pack.sh: xvfb-run -a python3 tests/test_pack.py"""
 import glob, json, os, re, shutil, struct, subprocess, sys, tempfile, time, urllib.request
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = tempfile.mkdtemp(); RES = []
 def ok(n, v, info=""): RES.append(bool(v)); print(("  ok  " if v else "  NU  ") + n + ("" if v else "   → " + str(info)[:600]), flush=True)

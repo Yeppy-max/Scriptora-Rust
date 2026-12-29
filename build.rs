@@ -30,6 +30,11 @@ fn main() {
     }
     s.push_str("];\n");
     fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join("embedded.rs"), s).unwrap();
+    // `droid`: suntem pe Android (sau în testul care îl simulează)
+    println!("cargo:rustc-check-cfg=cfg(droid)");
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("android") || env::var_os("CARGO_FEATURE_DROID").is_some() {
+        println!("cargo:rustc-cfg=droid");
+    }
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=res.rs");
     println!("cargo:rerun-if-changed=assets/icon.ico");

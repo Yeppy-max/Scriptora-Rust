@@ -23,6 +23,9 @@ pub struct Column {
 
 impl Panel {
     pub fn draw(&mut self) {
+        if self.mob.is_some() {
+            return self.draw_mobile();
+        }
         let (w, h) = (self.ui.w, self.ui.h);
         let p = self.ui.p;
         self.ui.fill(&rect(0.0, 0.0, w, h), 0.0, p.bg);

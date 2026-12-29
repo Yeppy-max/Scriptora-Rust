@@ -120,7 +120,7 @@ pub fn launch(exe: &Path) -> Res<()> {
 }
 
 /// Linux: ~/.local/bin și meniul de aplicații.
-#[cfg(all(unix, not(target_os = "macos"), not(feature = "wincheck"), not(feature = "maccheck")))]
+#[cfg(all(unix, not(target_os = "macos"), not(feature = "wincheck"), not(feature = "maccheck"), not(droid)))]
 mod sys {
     use super::*;
     fn home() -> PathBuf {
@@ -323,7 +323,7 @@ mod sys {
     }
 }
 
-#[cfg(any(all(target_os = "macos", not(feature = "wincheck")), feature = "maccheck"))]
+#[cfg(any(all(target_os = "macos", not(feature = "wincheck")), feature = "maccheck", droid))]
 mod sys {
     use super::*;
     pub fn default_dir() -> PathBuf {

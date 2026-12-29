@@ -1,12 +1,16 @@
 [package]
 name = "scriptora"
-version = "3.1.0"
+version = "3.2.0"
 edition = "2021"
 rust-version = "1.75"
 description = "Scriptora – proiecție de versete biblice: un singur executabil, fără dependențe externe"
 license = "MIT"
 build = "build.rs"
 default-run = "scriptora"
+
+[lib]
+name = "scriptora"
+path = "src/lib.rs"
 
 [dependencies]
 # intenționat gol: doar biblioteca standard, deci se compilează oriunde, fără descărcări
@@ -16,6 +20,8 @@ default-run = "scriptora"
 wincheck = []
 # la fel pentru macOS, unde fereastra nativă nu există încă
 maccheck = []
+# partea de Android compilată pe Linux, pentru testul cu un Android simulat (tests/test_android.py)
+droid = []
 
 [profile.release]
 opt-level = 3

@@ -224,6 +224,11 @@ pub struct Panel {
     pub quit: bool,
     pub importing: bool,
     pub dropped: Vec<PathBuf>,
+    /// Așezarea pentru telefon, când e cazul.
+    pub mob: Option<super::mobil::Mob>,
+    /// Android: ce se face cu fișierele alese în fereastra sistemului.
+    #[cfg(droid)]
+    pub picking: Option<Box<dyn FnOnce(&mut Panel, Vec<PathBuf>)>>,
     pub list_to: Option<bool>, // la următorul desen: adu selecția în vedere (true = la mijloc)
     pub book_to: bool,
     /// Strofa proiectată: într-o cântare refrenul apare de mai multe ori cu același text.
@@ -262,7 +267,7 @@ pub fn paginate(t: &str, max: usize) -> Vec<String> {
 }
 
 impl Panel {
-    pub fn new(eng: Eng, mut d: Display, size: Option<(usize, usize)>) -> Panel {
+    pub fn new(eng: Eng, mut d: Display, size: Option<(usize, usize)>, mobile: bool) -> Panel {
         let st = Arc::new(eng.0.lock().payload(false));
         let sts = st.get("settings").cloned().unwrap_or(Json::obj());
         let pf = Prefs::new(sts.get("ui"));
@@ -272,7 +277,7 @@ impl Panel {
         let m = m.iter().find(|m| m.primary).copied().unwrap_or(m[0]);
         let (w, h) = size.unwrap_or(((m.w as usize * 88 / 100).clamp(900, 1760), (m.h as usize * 86 / 100).clamp(560, 1020)));
         let (w, h) = (w.min(m.w as usize), h.min(m.h as usize));
-        let win = d.window(&WinOpt { title: "Scriptora", x: Some((m.x + (m.w - w as i32) / 2, m.y + (m.h - h as i32) / 2)), w, h, full: false, max: size.is_none() && m.w < 1500, min: (820, 520), icon: Some(&icon) });
+        let win = d.window(&WinOpt { title: "Scriptora", x: Some((m.x + (m.w - w as i32) / 2, m.y + (m.h - h as i32) / 2)), w, h, full: false, max: size.is_none() && m.w < 1500, min: if mobile { (320, 300) } else { (820, 520) }, icon: Some(&icon) });
         let media = eng.0.lock().paths.media.clone();
         let e2 = eng.clone();
         let web = format!("http://127.0.0.1:{}", eng.0.cfg.port);
@@ -282,7 +287,7 @@ impl Panel {
             pages: None, frozen: false, hist: Vec::new(), journal: None, prog: Vec::new(), prog_i: -1, progs: Vec::new(), ap: Auto::default(), songs: Vec::new(), hay: Vec::new(), song_view: Vec::new(), song_dirs: Vec::new(), song_dir: String::new(), song_sel: String::new(), lays: Vec::new(),
             scene: String::new(), related: None, rel_at: None, media: Vec::new(), thumbs: HashMap::new(), fresh: false, refocus: false, mons: (Instant::now(), Vec::new()), show: None, hear: channel(), prev: Live::new(480, 270, true, media, Box::new(move |q| e2.lookup(q))), prev_fr: Frame::default(), prev_im: Arc::new(Image::new(1, 1)), prev_at: Some(Instant::now()),
             status: (String::new(), false, Instant::now()), q: String::new(), bf: String::new(), nch: "1".into(), nv: "1".into(), sq: String::new(), sr: 0, sopt: [false; 3], tf: String::new(), sug: Vec::new(), sug_at: None, modals: Vec::new(), drawer: None, tab: 0, editor: None, arr: false, drag: None,
-            capture: None, kb_note: String::new(), run: None, welcome: None, quit: false, importing: false, dropped: Vec::new(), list_to: None, book_to: false, air: usize::MAX, st, eng, web, later: Vec::new(), bible_msg: (String::new(), 'i'),
+            capture: None, kb_note: String::new(), run: None, welcome: None, quit: false, importing: false, dropped: Vec::new(), mob: if mobile { Some(Default::default()) } else { None }, #[cfg(droid)] picking: None, list_to: None, book_to: false, air: usize::MAX, st, eng, web, later: Vec::new(), bible_msg: (String::new(), 'i'),
         };
         p.apply_look();
         p.reload_bible();
@@ -291,7 +296,13 @@ impl Panel {
         p.refresh_media();
         let s = p.st.clone();
         p.prev.update(s, &mut p.ui.fonts);
-        p.focus_search();
+        if mobile {
+            p.ui.touch = true;
+            p.ui.focus = 0;
+            p.mons = (Instant::now(), p.d.monitors());
+        } else {
+            p.focus_search();
+        }
         p
     }
     /// Istoricul, programul și cântările, așa cum sunt pe disc.
@@ -321,6 +332,9 @@ impl Panel {
         self.ui.wake(0);
     }
     pub fn focus_search(&mut self) {
+        if self.mob.is_some() && self.ui.focus != id("q") && !self.q.is_empty() {
+            return; // pe telefon tastatura nu apare neîntrebată
+        }
         let n = self.q.len();
         self.ui.set_focus(id("q"), true, n);
     }
@@ -1023,6 +1037,13 @@ impl Panel {
         }
         self.mons = (Instant::now(), self.d.monitors());
         let at = show::place(&self.mons.1, self.d.origin(self.win));
+        if self.mob.is_some() && !at.full {
+            // fără proiector legat, telefonul nu are unde deschide o a doua fereastră
+            if !only {
+                self.say("Niciun ecran legat încă");
+            }
+            return;
+        }
         match Show::start(self.eng.clone(), at, self.st.clone(), self.icon.clone(), self.hear.0.clone(), self.waker.clone()) {
             Ok(s) => {
                 self.show = Some(s);
@@ -1176,15 +1197,22 @@ impl Panel {
             _ => {}
         }
         // proiector scos sau conectat cu proiecția deschisă: ea se mută singură
-        if self.show.is_some() && self.mons.0.elapsed() > Duration::from_millis(1500) {
+        let phone = self.mob.is_some();
+        if (self.show.is_some() || phone) && self.mons.0.elapsed() > Duration::from_millis(if phone { 500 } else { 1500 }) {
             let ms = self.d.monitors();
             let place = |m: &Vec<super::plat::Monitor>| m.iter().map(|m| (m.x, m.y, m.w, m.h)).collect::<Vec<_>>();
             if place(&ms) != place(&self.mons.1) {
                 let at = show::place(&ms, self.d.origin(self.win));
-                if let Some(s) = &self.show {
-                    s.say(Say::Put(at));
+                if phone && self.show.is_none() {
+                    // proiector tocmai legat: proiecția pornește singură, ca pe el să nu se vadă telefonul
+                    if at.full {
+                        self.later.push(Box::new(|p| p.open_show(true)));
+                        self.say("Proiector legat");
+                    }
+                } else if let Some(s) = &self.show {
+                    s.say(if phone && !at.full { Say::Close } else { Say::Put(at) });
+                    self.say(if phone && !at.full { "Proiectorul nu mai este legat" } else if at.full { "Proiecția a trecut pe celălalt ecran" } else { "Proiectorul nu mai este conectat: proiecția e într-o fereastră, în colț" });
                 }
-                self.say(if at.full { "Proiecția a trecut pe celălalt ecran" } else { "Proiectorul nu mai este conectat: proiecția e într-o fereastră, în colț" });
                 self.ui.wake(0);
             }
             self.mons = (Instant::now(), ms);
@@ -1237,7 +1265,9 @@ impl Panel {
             }
             self.prev_at = r.next.map(|n| now + n.max(Duration::from_millis(if self.pf.on("eco") { 24 } else { 12 })));
         }
-        if self.show.is_some() {
+        if self.mob.is_some() {
+            self.mobile_tick();
+        } else if self.show.is_some() {
             self.d.awake(true);
         }
     }
@@ -1249,6 +1279,12 @@ impl Panel {
             self.ui.wake(0);
         }
     }
+    /// Panoul nu se vede: nimic de desenat până revine.
+    #[cfg(droid)]
+    pub fn rest(&mut self) {
+        self.ui.again = None;
+        self.prev_at = None;
+    }
     pub fn preview_soon(&mut self) {
         self.prev_at = Some(Instant::now());
         self.ui.wake(0);
@@ -1259,6 +1295,12 @@ impl Panel {
     }
     pub fn event(&mut self, e: Ev) {
         match e {
+            #[cfg(droid)]
+            Ev::Drop(f) if self.picking.is_some() => {
+                if let Some(then) = self.picking.take().filter(|_| !f.is_empty()) {
+                    then(self, f);
+                }
+            }
             Ev::Drop(f) => self.dropped.extend(f),
             Ev::Close => self.quit = true,
             e => self.ui.event(e),
@@ -1274,6 +1316,14 @@ impl Panel {
         }
     }
     fn shortcut(&mut self, name: &str, text: &str, m: Mods, remote: bool) {
+        if self.mob.is_some() {
+            match name {
+                "Back" | "Escape" => return self.back(),
+                "VolumeUp" => return self.act("prev"),
+                "VolumeDown" => return self.act("next"),
+                _ => {}
+            }
+        }
         let c = combo(name, m);
         if self.welcome.is_some() || !self.modals.is_empty() {
             return;

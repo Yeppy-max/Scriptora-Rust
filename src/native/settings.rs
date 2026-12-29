@@ -162,6 +162,9 @@ impl Flow {
 
 impl Panel {
     pub fn toggle_drawer(&mut self) {
+        if self.mob.is_some() {
+            return self.open_setting(self.tab);
+        }
         self.ui.swallow();
         if self.drawer.take().is_some() {
             self.capture = None;
@@ -177,6 +180,9 @@ impl Panel {
         self.ui.wake(0);
     }
     pub fn find_setting(&mut self, l: &str) {
+        if self.mob.is_some() {
+            return;
+        }
         if self.drawer.is_none() {
             self.toggle_drawer();
         }
@@ -186,6 +192,9 @@ impl Panel {
     }
     pub fn open_tab(&mut self, n: &str) {
         self.tab = TABS.iter().position(|t| t.0 == n).unwrap_or(0);
+        if self.mob.is_some() {
+            return self.open_setting(self.tab);
+        }
         if self.drawer.is_none() {
             self.toggle_drawer();
         }
@@ -401,8 +410,14 @@ impl Panel {
         f.full(10.0);
         let mut x = r.x;
         let mut out = None;
+        let mut r = r;
         for (i, (l, ic, k, en)) in b.iter().enumerate() {
-            let w = self.ui.btn_w(l, ic.is_some(), 13.5);
+            let w = self.ui.btn_w(l, ic.is_some(), 13.5).min(r.w);
+            if x > r.x && x + w > r.right() {
+                r = f.full(36.0); // nu mai încape: rând nou
+                f.full(10.0);
+                x = r.x;
+            }
             if self.ui.button_en(sub(key, i), rect(x, r.y, w, 36.0), l, *ic, *k, 13.5, *en) {
                 out = Some(i);
             }
@@ -549,6 +564,20 @@ impl Panel {
         self.ui.scroll_end();
         self.ui.over_end();
         if close { self.capture = None; self.focus_search() } else if self.drawer.is_none() && !d.note.starts_with('!') { self.drawer = Some(d) }
+    }
+    /// O pagină de setări fără fereastră în jur (telefon).
+    pub fn pane_page(&mut self, t: &str, v: Rect, d: &mut Drawer) {
+        let y = self.ui.scroll_begin(id("mpane"), v, d.h);
+        let w = v.w - 24.0;
+        let mut f = Flow { x: v.x + 12.0, y: y + 8.0, w, col: 0, cols: if w > 620.0 { 2 } else { 1 }, top: y + 8.0 };
+        self.pane(t, &mut f, d);
+        f.full(0.0);
+        let h = f.y - y + 24.0;
+        if (h - d.h).abs() > 0.5 {
+            d.h = h;
+            self.ui.wake(0);
+        }
+        self.ui.scroll_end();
     }
     fn pane(&mut self, t: &str, f: &mut Flow, d: &mut Drawer) {
         match t {
@@ -1121,10 +1150,7 @@ impl Panel {
         self.hint(f, "Un singur fișier cu setări, layouturi, cântări și programe, bun și ca rezervă. Bibliile și fișierele media nu sunt incluse.");
         match self.brow(f, id("prof"), &[("Exportă profilul", Some(Icon::Data), Kind::Go, true), ("Importă un profil", None, Kind::Plain, true), ("Setări din fabrică", None, Kind::Stop, true)]) {
             Some(0) => { self.flush_ui(); let j = self.eng.get("/api/profile", &[]).dump(); self.save_as("scriptora-profil.json", j) }
-            Some(1) => self.pick("Alege profilul", &["json"], false, false, |p, v| match std::fs::read_to_string(&v[0]).ok().and_then(|t| parse(&t).ok()) {
-                Some(j) => p.dlg("Importă profilul", "Setările, layouturile, cântările și programele de acum vor fi înlocuite. Bibliile rămân neatinse.", vec![btn("Anulează", Kind::Plain), btn("Importă", Kind::Go)], move |p, r| if r == Some(1) { p.put_profile(&j, "Profil importat") }),
-                None => p.fail("Fișierul nu este un profil valid"),
-            }),
+            Some(1) => self.pick("Alege profilul", &["json"], false, false, |p, v| p.ask_profile(&v[0])),
             Some(_) => self.dlg("Setări din fabrică", "Aspectul panoului și al proiecției revin la valorile inițiale. Bibliile, cântările, programele și layouturile rămân.", vec![btn("Anulează", Kind::Plain), btn("Resetează", Kind::Stop)], |p, r| if r == Some(1) { p.put_profile(&jobj! { "app" => "Scriptora", "settings" => Json::obj() }, "Setările au revenit la valorile inițiale") }),
             None => {}
         }
@@ -1142,6 +1168,15 @@ impl Panel {
                 });
             }
         }
+        if self.mob.is_none() {
+            self.pane_web(f);
+        }
+        self.sub(f, "Despre");
+        let dir = self.info.str_or("dataDir", "");
+        self.hint(f, &format!("Scriptora {} · interfață nativă în Rust · date în {}", crate::VERSION, dir));
+    }
+    /// Ce ține de calculator: OBS și panoul din browser.
+    fn pane_web(&mut self, f: &mut Flow) {
         self.sub(f, "Streaming (OBS)");
         self.hint(f, "Adaugă în OBS o sursă „Browser” cu adresa de mai jos: apare doar versetul, pe fundal transparent, separat de ecranul sălii. Poziția și fundalul benzii se aleg în fila Afișare.");
         let a = format!("{}/live?obs=1", self.web);
@@ -1157,9 +1192,13 @@ impl Panel {
                 self.fail(format!("{} Adresa: {}", e.msg, self.web));
             }
         }
-        self.sub(f, "Despre");
-        let dir = self.info.str_or("dataDir", "");
-        self.hint(f, &format!("Scriptora {} · interfață nativă în Rust · date în {}", crate::VERSION, dir));
+    }
+    /// Un profil ales sau deschis cu Scriptora: întâi se întreabă, fiindcă înlocuiește ce e acum.
+    pub fn ask_profile(&mut self, f: &std::path::Path) {
+        match std::fs::read_to_string(f).ok().and_then(|t| parse(&t).ok()).filter(|j| j.str_or("app", "") == "Scriptora") {
+            Some(j) => self.dlg("Importă profilul", "Setările, layouturile, cântările și programele de acum vor fi înlocuite. Bibliile rămân neatinse.", vec![btn("Anulează", Kind::Plain), btn("Importă", Kind::Go)], move |p, r| if r == Some(1) { p.put_profile(&j, "Profil importat") }),
+            None => self.fail("Fișierul nu este un profil valid"),
+        }
     }
     fn put_profile(&mut self, j: &Json, msg: &str) {
         let r = self.eng.post("/api/profile", j);

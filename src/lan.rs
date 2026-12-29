@@ -21,7 +21,7 @@ struct Open {
 pub struct Lan(Mutex<Option<Open>>);
 
 /// Adresele acestui calculator în rețea (fără a trimite nimic: sistemul doar alege interfața de ieșire).
-fn local_ips() -> Vec<IpAddr> {
+pub fn local_ips() -> Vec<IpAddr> {
     let mut out: Vec<IpAddr> = Vec::new();
     for probe in ["8.8.8.8:80", "192.168.255.254:80", "10.255.255.254:80", "172.31.255.254:80"] {
         let ip = UdpSocket::bind("0.0.0.0:0").and_then(|s| s.connect(probe).and_then(|_| s.local_addr())).map(|a| a.ip());

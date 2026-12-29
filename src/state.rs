@@ -89,6 +89,8 @@ pub struct Who {
     pub lan: bool,
     pub panel: bool,
     pub live: bool,
+    /// Un ecran din rețea (ecran.rs).
+    pub screen: bool,
     pub trusted: bool,
     pub phone: Option<String>,
 }

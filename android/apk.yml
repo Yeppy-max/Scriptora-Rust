@@ -1,0 +1,29 @@
+# APK-ul făcut de GitHub, fără să instalezi nimic pe calculatorul tău.
+# Copiază fișierul în .github/workflows/apk.yml, dă push, apoi: Actions → APK → Run workflow. APK-ul apare la „Artifacts”.
+#
+# Ca să poți instala o versiune nouă peste cea veche, toate trebuie semnate cu aceeași cheie. Pune în Settings → Secrets → Actions:
+#   ANDROID_KEYSTORE = rezultatul comenzii: base64 -w0 ~/.config/scriptora/android.jks
+#   ANDROID_KEYPASS  = conținutul fișierului ~/.config/scriptora/android.jks.parola
+# Fără ele se face o cheie nouă la fiecare rulare, deci versiunea veche trebuie dezinstalată întâi (odată cu datele ei).
+name: APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: rustup target add aarch64-linux-android
+      - name: Construiește
+        env:
+          CHEIE: ${{ secrets.ANDROID_KEYSTORE }}
+          SCRIPTORA_KEYPASS: ${{ secrets.ANDROID_KEYPASS }}
+        run: |
+          if [ -n "$CHEIE" ]; then base64 -d <<<"$CHEIE" > "$RUNNER_TEMP/cheie.jks"; export SCRIPTORA_KEYSTORE="$RUNNER_TEMP/cheie.jks"; fi
+          bash android/apk.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: Scriptora-Android, path: dist/Scriptora-Android-*.apk, if-no-files-found: error }

@@ -88,12 +88,15 @@ impl Panel {
         self.ui.fill(&bar, 0.0, p.pn);
         self.ui.fill(&rect(0.0, 55.0, all.w, 1.0), 0.0, p.ln);
         let mut mode = e.mode;
+        // pe telefon butoanele se strâng, iar controalele trec sub imagine
+        let narrow = all.w < 760.0;
+        let mw = if narrow { 62.0 } else { 92.0 };
         for (i, l) in ["Verset", "Ceas", "Logo"].into_iter().enumerate() {
-            if self.ui.button(sub(id("edm"), i), rect(14.0 + i as f32 * 92.0, 10.0, 88.0, 36.0), l, None, if e.mode == i { Kind::On } else { Kind::Plain }, 13.5) {
+            if self.ui.button(sub(id("edm"), i), rect(if narrow { 8.0 } else { 14.0 } + i as f32 * mw, 10.0, mw - 4.0, 36.0), l, None, if e.mode == i { Kind::On } else { Kind::Plain }, 13.5) {
                 mode = i;
             }
         }
-        if self.ui.button(id("edr"), rect(304.0, 12.0, 142.0, 32.0), "Resetează poziția", None, Kind::Plain, 12.5) {
+        if self.ui.button(id("edr"), if narrow { rect(200.0, 10.0, 38.0, 36.0) } else { rect(304.0, 12.0, 142.0, 32.0) }, if narrow { "" } else { "Resetează poziția" }, Some(Icon::Refresh).filter(|_| narrow), Kind::Plain, 12.5) {
             match e.mode {
                 0 => self.set(vec![("boxX", Json::Num(0.0)), ("boxY", Json::Num(0.0)), ("boxW", Json::Num(100.0)), ("boxH", Json::Num(100.0))]),
                 1 => self.set(vec![("clockX", Json::Num(0.0)), ("clockY", Json::Num(0.0))]),
@@ -101,14 +104,19 @@ impl Panel {
             }
             e.live.update(self.st.clone(), &mut self.ui.fonts);
         }
-        if self.ui.button(id("edu"), rect(454.0, 12.0, 100.0, 32.0), "Anulează", Some(Icon::Undo), Kind::Plain, 12.5) {
+        if self.ui.button(id("edu"), if narrow { rect(242.0, 10.0, 38.0, 36.0) } else { rect(454.0, 12.0, 100.0, 32.0) }, if narrow { "" } else { "Anulează" }, Some(Icon::Undo), Kind::Plain, 12.5) {
             self.undo(false);
         }
-        let done = self.ui.button(id("edok"), rect(all.w - 104.0, 10.0, 90.0, 36.0), "Gata", Some(Icon::Check), Kind::Go, 13.5);
+        let done = self.ui.button(id("edok"), if narrow { rect(all.w - 78.0, 10.0, 70.0, 36.0) } else { rect(all.w - 104.0, 10.0, 90.0, 36.0) }, "Gata", Some(Icon::Check), Kind::Go, 13.5);
         // imaginea, cât încape
-        let side = rect(all.w - 316.0, 68.0, 304.0, all.h - 80.0);
-        let area = rect(16.0, 72.0, side.x - 32.0, all.h - 90.0);
         let (aw, ah) = self.aspect();
+        let (side, area) = if narrow {
+            let a = rect(12.0, 68.0, all.w - 24.0, ((all.w - 24.0) * ah / aw).min(all.h * 0.5));
+            (rect(12.0, a.bottom() + 12.0, all.w - 24.0, all.h - a.bottom() - 20.0), a)
+        } else {
+            let s = rect(all.w - 316.0, 68.0, 304.0, all.h - 80.0);
+            (s, rect(16.0, 72.0, s.x - 32.0, all.h - 90.0))
+        };
         let k = (area.w / aw).min(area.h / ah);
         let q = rect(area.x + (area.w - aw * k) / 2.0, area.y + (area.h - ah * k) / 2.0, aw * k, ah * k);
         let sc = self.ui.scale;
@@ -132,6 +140,7 @@ impl Panel {
         let im = e.im.clone();
         self.ui.clipped(&q, |u| u.image(&im, q.x, q.y, 1.0));
         self.ui.line(&rect(q.x - 1.0, q.y - 1.0, q.w + 2.0, q.h + 2.0), 2.0, 1.0, p.ln);
+        self.ui.direct(&q, false);
         self.handles(&mut e, q);
         // controalele
         let hint = match e.mode { 0 => "Trage caseta ca s-o muți, de colțuri ca s-o mărești. Textul se potrivește singur în ea. Cu Alt nu se prinde de linii.", 1 => "Trage ceasul unde vrei; colțul îi schimbă mărimea.", _ => "Trage logo-ul unde vrei; colțul îi schimbă mărimea." };

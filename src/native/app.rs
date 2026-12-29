@@ -33,9 +33,9 @@ fn splash(p: &mut Panel) -> Option<Splash> {
     let calm = p.ui.motion < 1.0;
     want.then(|| Splash::new(&mut p.ui, &sub, calm))
 }
-pub fn run(app: Arc<App>, live: bool, stop: &AtomicBool) -> Result<(), String> {
+pub fn run(app: Arc<App>, live: bool, mobile: bool, stop: &AtomicBool) -> Result<(), String> {
     let d = Display::open()?;
-    let mut p = Panel::new(Eng(app.clone()), d, asked());
+    let mut p = Panel::new(Eng(app.clone()), d, asked(), mobile);
     app.native.store(true, Ordering::SeqCst);
     let w = p.waker.clone();
     *app.poke.lock().unwrap_or_else(|e| e.into_inner()) = Some(Box::new(move || w.wake()));
@@ -49,7 +49,7 @@ pub fn run(app: Arc<App>, live: bool, stop: &AtomicBool) -> Result<(), String> {
     let (mut all, mut flushed) = (true, Instant::now());
     let log = std::env::var_os("SCRIPTORA_FPS").is_some();
     let (mut frames, mut spent, mut since, mut parts) = (0u32, Duration::ZERO, Instant::now(), [Duration::ZERO; 3]);
-    if live {
+    if live || mobile && p.external().is_some() {
         p.open_show(true);
     }
     while !p.quit && !stop.load(Ordering::SeqCst) {
@@ -73,7 +73,10 @@ pub fn run(app: Arc<App>, live: bool, stop: &AtomicBool) -> Result<(), String> {
                     (w, h) = (a, b);
                     all = true;
                 }
-                Ev::Expose => all = true,
+                Ev::Expose => {
+                    all = true;
+                    p.preview_soon();
+                }
                 // un clic scurtează animația și atât; o tastă o scurtează și ajunge în panou
                 Ev::Down { .. } | Ev::Key { .. } if intro.is_some() => {
                     intro.iter_mut().for_each(Splash::hurry);
@@ -90,6 +93,12 @@ pub fn run(app: Arc<App>, live: bool, stop: &AtomicBool) -> Result<(), String> {
             app.flush();
         }
         p.tick();
+        #[cfg(droid)]
+        if !p.d.shown() {
+            // aplicația e în fundal: proiecția merge mai departe, panoul așteaptă
+            p.rest();
+            continue;
+        }
         if w == 0 {
             (w, h) = p.d.size(p.win);
         }
@@ -136,6 +145,8 @@ pub fn run(app: Arc<App>, live: bool, stop: &AtomicBool) -> Result<(), String> {
             p.d.present(p.win, &f, &r);
         }
         p.d.cursor(p.win, p.ui.cursor);
+        #[cfg(droid)]
+        p.d.ime(p.ui.field.as_ref());
         if let Some(t) = p.ui.copy.take() {
             p.d.copy(&t);
         }

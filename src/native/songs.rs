@@ -570,7 +570,7 @@ mod tests {
     }
     #[test]
     fn powerpoint_files() {
-        let d = Path::new(env!("CARGO_MANIFEST_DIR")).join("../tests/ppt");
+        let d = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/ppt");
         let (a, b) = (read(&d.join("Cântare_de_probă.pptx")).unwrap(), read(&d.join("Cântare_de_probă.ppt")).unwrap());
         assert_eq!(a, b);
         assert!(a.contains("[Refren]\nAcesta este refrenul\nîmpărțit cu Shift+Enter\n\n[2]\nStrofa a doua,"), "{}", a);
