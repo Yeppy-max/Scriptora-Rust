@@ -206,7 +206,7 @@ impl Panel {
             if cl {
                 self.q.clear();
                 self.sug.clear();
-                self.focus_search();
+                self.ui.set_focus(id("q"), true, 0);
             }
         }
         if self.ui.enter == id("q") {

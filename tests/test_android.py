@@ -76,7 +76,7 @@ print("== prima pornire"); demo_bible.build(D + "/Biblia mea.xml", "Traducerea U
 ok("se deschide și întreabă de Biblie", has("Bine ai venit") and find("Alege Biblia"), names); s = shot(0, "a1"); ok("desenează pe toată suprafața telefonului", s[:2] == (W, H) and light(s[3]) > 300, s[:3])
 ok("alfa plin și culorile la locul lor (fundal albastru închis, nu maro)", s[3][3] == 255 and s[3][2] > s[3][0], list(s[3][:4]))
 tap("Alege Biblia", 1); ok("cere un fișier de la sistem", until(lambda: "OPEN_DOCUMENT" in intent()), intent); a("rezultat"); time.sleep(.3); ok("renunțat: rămâne pe loc", has("Bine ai venit"), names)
-tap("Alege Biblia", 1); a("rezultat", "content:" + D + "/Biblia mea.xml"); ok("Biblia aleasă se importă și apar cărțile", has("Geneza", 15) and not find("Bine ai venit"), names); time.sleep(.5); shot(0, "a2")
+tap("Alege Biblia", 1); a("rezultat", "content:" + D + "/Biblia mea.xml"); ok("Biblia aleasă se importă și apar cărțile", has("Geneza", 15) and not find("Bine ai venit"), names); time.sleep(.6); ok("tastatura nu se deschide singură", not field()[3], field); time.sleep(.5); shot(0, "a2")
 
 print("== atingeri"); y = find("Geneza")[1]
 a("deget", 0, 500, 1500); [(a("deget", 1, 500, 1500 - k * 40), time.sleep(.012)) for k in range(1, 16)]; time.sleep(.15); a("deget", 2, 500, 900); time.sleep(.2); ok("lista se trage cu degetul", not find("Geneza") or find("Geneza")[1] < y - 300, find("Geneza"))
