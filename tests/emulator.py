@@ -10,7 +10,7 @@ def shot(name):
     N[0] += 1; f = "capturi/%02d-%s.png" % (N[0], name); open(f, "wb").write(sh("adb", "exec-out", "screencap", "-p")); return f
 def words(f):
     """Cuvintele de pe ecran și locul lor. Textul e deschis pe fond închis, deci imaginea se inversează."""
-    subprocess.run(["convert", f, "-colorspace", "Gray", "-negate", "-resize", "150%", "/tmp/o.png"], check=True)
+    subprocess.run(["convert", f, "-alpha", "off", "-colorspace", "Gray", "-negate", "-resize", "150%", "/tmp/o.png"], check=True)
     r = subprocess.run(["tesseract", "/tmp/o.png", "-", "-l", "ron", "--psm", "11", "tsv"], capture_output=True, text=True); t = r.stdout
     if r.returncode or len(t.splitlines()) < 3: print("      OCR:", r.returncode, r.stderr.strip()[:300], "|", len(t), "|", picture(f), flush=True)
     return [(r["text"], int(r["left"]) / 1.5, int(r["top"]) / 1.5, int(r["width"]) / 1.5, int(r["height"]) / 1.5) for r in csv.DictReader(io.StringIO(t), delimiter="\t", quoting=csv.QUOTE_NONE) if r["text"] and r["text"].strip()]
