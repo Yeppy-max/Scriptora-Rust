@@ -1,0 +1,35 @@
+/* Scriptora – carduri de verset, monitor, teme, căutare, program, subsol */
+.card{display:flex;gap:12px;padding:calc(10px*var(--dens,1)) 12px;border-radius:12px;margin:5px 4px;background:var(--card);border:1px solid var(--cardb);cursor:pointer;transition:transform .12s,background .15s}
+.card:hover{transform:translateX(2px);background:var(--cardh)}
+.card.on{background:linear-gradient(135deg,var(--air1,#f7c04a),var(--air2,#ea8f2d));color:#1b1205;border-color:var(--air1,#ffd98a)}
+.cn{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:66px}
+.cl{color:var(--gd);font-weight:700;white-space:nowrap}
+.card.on .cl{color:#4a2c00}
+.cb{display:flex;gap:6px}
+.cb button{width:30px;height:26px;padding:0;border-radius:7px}
+.pl{background:#c9302c;border-color:#e05a55;color:#fff}
+.ct{font-size:calc(var(--fs,14px)*1.15);line-height:1.4}
+mark{background:#2f6df6;color:#fff;border-radius:3px;padding:0 2px}
+.card.on mark{background:#1b1205;color:#ffd98a}
+#pvw{padding:10px 10px 0}
+#pv{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:10px;border:1px solid var(--ln)}
+#pv iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;pointer-events:none}
+.bar{display:flex;gap:8px;align-items:center;padding:8px 10px;flex-wrap:wrap}
+.bar #liveTxt{flex:1;min-width:80px;font-size:13px;color:var(--mu2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:#555;transition:background .2s,box-shadow .2s}
+.dot.on{background:#e53935;box-shadow:0 0 10px #e53935}
+#themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;padding:6px}
+.tt{height:54px;border-radius:9px;border:2px solid transparent;cursor:pointer;position:relative;display:flex;align-items:flex-end;padding:4px 6px;font-size:11px;text-shadow:0 1px 3px #000;transition:transform .15s,border-color .15s;overflow:hidden}
+.tt:hover{transform:translateY(-2px) scale(1.04);border-color:var(--gd)}
+.tt.sel{border-color:var(--ac)}
+.tt i{position:absolute;top:3px;right:6px;font-style:normal;color:var(--gd)}
+.row2{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;height:238px}
+.fm label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:7px 0}
+.fm{padding:6px 12px}
+.pi{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 10px;border-radius:7px;cursor:pointer;font-size:13px}
+.pi:hover{background:var(--el)}
+.pi.on{background:var(--ac)}
+.bar2{display:flex;gap:6px;padding:8px;border-top:1px solid var(--ln);flex-wrap:wrap}
+.bar2 button{flex:1;padding:5px 6px}
+footer{display:flex;align-items:center;gap:16px;padding:0 16px;color:var(--mu);font-size:12px}
+#status{color:var(--tx)}

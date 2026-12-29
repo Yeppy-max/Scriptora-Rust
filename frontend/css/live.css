@@ -1,0 +1,64 @@
+/* Scriptora – ecranul de proiecție (/live): fundal, verset, ceas, widgeturi */
+html,body{margin:0;height:100%;overflow:hidden;background:#000}
+body{--c1:#000;--c2:#000;--c3:#fff;--dur:20s;--fade:500ms;perspective:1200px}
+body.idle{cursor:none}
+#bg,#vid,#ov,#cv,#au{position:absolute;inset:0;width:100%;height:100%}
+#vid{object-fit:cover;display:none}#cv,#au{display:none;pointer-events:none}#au{overflow:hidden}
+#au i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(9vmax);opacity:.55;animation:drift var(--dur) ease-in-out infinite alternate}
+#au i:nth-child(1){left:-15vmax;top:-20vmax;background:var(--c2)}
+#au i:nth-child(2){right:-20vmax;bottom:-25vmax;background:var(--c3);animation-delay:calc(var(--dur) / -2)}
+#au i:nth-child(3){left:25vw;top:30vh;width:45vmax;height:45vmax;background:var(--c2);opacity:.35;animation-delay:calc(var(--dur) / -4)}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(14vw,10vh) scale(1.25)}}
+#bg.shift{background-size:300% 300% !important;animation:shift var(--dur) ease-in-out infinite}
+@keyframes shift{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
+body.black #bg,body.black #vid,body.black #ov,body.black #cv,body.black #au,body.black #logo,body.black #tick{display:none !important}
+#verse,#clock{position:absolute;inset:0;opacity:0;pointer-events:none;color:#fff;will-change:opacity,transform,filter,clip-path;backface-visibility:hidden}
+#verse.on,#clock.on{opacity:1;pointer-events:auto}
+#verse{display:flex;flex-direction:column;box-sizing:border-box;padding:6vh 7vw;right:auto;bottom:auto;width:100vw;height:100vh}
+#box{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#txt{width:100%;text-align:center;line-height:1.25;overflow-wrap:anywhere;font-size:40px}
+#ref{text-align:center;font-size:4.5vh;padding-top:2vh;font-weight:600}
+#clock{display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;padding:5vh 5vw;text-align:center;text-shadow:0 .04em .14em rgba(0,0,0,.65)}
+#time{font-size:24vh;font-weight:300;font-variant-numeric:tabular-nums;line-height:1}
+#an{display:none;overflow:visible}#an line{stroke:currentColor;stroke-linecap:round}#an #sh{stroke:#f5c542}
+#title{font-weight:600;margin-bottom:2vh;display:none}
+#date{margin-top:2vh;text-transform:capitalize;opacity:.9}
+#cd{margin-top:2.5vh;color:#f5c542;font-variant-numeric:tabular-nums}
+#logo{position:fixed;display:none;max-width:40vw;object-fit:contain;filter:drop-shadow(0 2px 6px #0008)}
+#tick{position:fixed;left:0;right:0;bottom:0;height:6vh;display:none;align-items:center;overflow:hidden;background:rgba(0,0,0,.55);color:#fff;font-size:3.4vh}
+#tk{display:inline-block;white-space:nowrap}
+@keyframes mq{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
+#fsb{position:fixed;right:14px;bottom:8vh;z-index:9;opacity:0;transition:opacity .3s;background:#0008;color:#fff;border:1px solid #fff4;border-radius:8px;padding:8px 12px;cursor:pointer}
+body:not(.idle) #fsb{opacity:.85}
+#bgs{position:absolute;inset:0;transition:opacity calc(var(--fade,350ms) / 2) ease}
+#brand{height:12vh;width:auto;margin-bottom:2.5vh;opacity:.92;display:none;filter:drop-shadow(0 .4vh 1.2vh rgba(0,0,0,.45))}
+
+#txt.multi.rows{display:flex;flex-direction:column;align-items:center;gap:.55em}
+#txt.multi.cols{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1.2em;align-items:center}
+#txt.multi .tv{min-width:0}#txt.multi small{display:block;opacity:.6;font-size:.38em;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.35em}
+
+/* cuvinte: evidențiere, citire împreună, memorare */
+.w{transition:opacity .18s,color .18s,background-color .18s,text-shadow .18s}
+.w.hl{color:var(--hl)}
+body[data-hl=mark] .w.hl{background:var(--hl);color:#111;text-shadow:none;border-radius:.12em;padding:0 .1em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+body[data-hl=underline] .w.hl{color:inherit;text-decoration:underline .09em var(--hl);text-underline-offset:.14em}
+body[data-hl=glow] .w.hl{text-shadow:0 0 .25em var(--hl),0 0 .6em var(--hl)}
+.reading .w{opacity:.38}.reading .w.rd{opacity:1}.reading .w.now{color:var(--hl)}
+body .w.w.mk{color:transparent;text-shadow:none;text-decoration:none;border-radius:0;background:linear-gradient(var(--hl),var(--hl)) 0 92%/100% .07em no-repeat;-webkit-text-stroke:0}
+#txt.pre,#txt.pre .tt{white-space:pre-line}
+/* caseta din spatele textului */
+#txt.boxed{width:fit-content;max-width:100%;box-sizing:border-box;padding:.42em .7em;border-radius:var(--bxr);background:var(--bx1);backdrop-filter:blur(var(--bxb));-webkit-backdrop-filter:blur(var(--bxb))}
+#feast{display:none;margin-top:2vh;font-size:5vh;font-weight:600;color:#f5c542}
+#daily{display:none;margin-top:3.2vh;max-width:74vw;font-size:3.1vh;line-height:1.4;opacity:.86;font-style:italic}
+/* previzualizare economică: nicio animație continuă */
+body.pv #au i,body.pv #bg.shift,body.pv #tk{animation-play-state:paused!important}
+body.pv #tk{animation:none!important;transform:none!important;padding-left:2vw}body.pv #fsb{display:none}
+/* OBS / streaming: fundal transparent, doar versetul */
+html.obs,body.obs{background:transparent!important}
+body.obs #bgs,body.obs #clock,body.obs #tick,body.obs #logo,body.obs #fsb{display:none!important}
+body.obs #verse{left:4vw!important;width:92vw!important;height:34vh!important;top:auto!important;bottom:4vh!important;padding:2.4vh 3vw!important;border-radius:1.6vh}
+body.obs[data-obs=top] #verse{top:4vh!important;bottom:auto!important}
+body.obs[data-obs=full] #verse{height:92vh!important}
+body.obs.obsbox #verse{background:var(--bx2)}
+/* straturile pluginurilor */
+.plug-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none}body.black .plug-layer,body.obs .plug-layer{display:none}

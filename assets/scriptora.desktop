@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Scriptora
+Comment=Proiecție de versete biblice și cântări
+Exec=scriptora
+Icon=scriptora
+Categories=Utility;
+StartupWMClass=scriptora
+Terminal=false

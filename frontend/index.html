@@ -1,0 +1,93 @@
+<!doctype html><html lang="ro" translate="no"><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scriptora – Control</title><link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/settings.css">
+<link rel="stylesheet" href="/css/prefs.css">
+<link rel="stylesheet" href="/css/responsive.css">
+<link rel="stylesheet" href="/css/screens.css">
+<link rel="stylesheet" href="/css/tools.css">
+<body><header><span class="logo"><img src="/logo.png" alt=""><b>Scriptora</b></span>
+<div id="qw"><input id="q" autofocus autocomplete="off" spellcheck="false" placeholder="ps 23 1 · 1cor13.4 · ioan trei cu șaisprezece · sau cuvinte dintr-un verset"><div id="sug" hidden></div></div>
+<div id="scenes"></div>
+<button class="ghost ic" id="bPal" title="Comenzi">⌘</button><button class="ghost ic" id="bArr" title="Aranjează panourile">◫</button><button class="ghost" id="bSet">⚙ <span>Setări</span></button></header>
+<div id="app">
+<div class="stack" id="s0">
+ <section class="pnl" id="p-ref"><h3>Referință</h3><div class="ver">✓ <span id="verName">—</span></div>
+  <input id="bf" placeholder="Filtru cărți…"><div class="scroll" id="books"></div>
+  <div class="refrow"><label>Capitol<input id="nch" type="number" min="1" value="1"></label><label>Verset<input id="nv" type="number" min="1" value="1"></label><button class="go" id="bView">Afișează</button></div></section>
+ <section class="pnl" id="p-ctl"><h3>Control</h3><div class="ctl" id="ctl"></div></section></div>
+<div class="stack" id="s1"><section class="pnl" id="p-brw"><h3><span id="vh">Versete</span><span><button class="mini" id="cPrev">‹ Cap.</button> <button class="mini" id="cNext">Cap. ›</button></span></h3><div class="scroll" id="list"></div></section>
+ <section class="pnl" id="p-rel"><h3>Versete înrudite</h3><div class="scroll" id="rel"><p class="hint">Alege un verset ca să vezi ce alte versete vorbesc despre același lucru.</p></div></section></div>
+<div class="stack" id="s2">
+ <section class="pnl" id="p-mon"><h3><span>Monitor</span><button class="mini" id="bEdit" title="Mută și mărește elementele direct pe ecran">✥ Editor</button></h3><div id="pvw"><div id="pv"><iframe id="pvf" title="Previzualizare" scrolling="no"></iframe></div></div>
+  <div class="bar"><span class="dot" id="dot"></span><span id="liveTxt">Ascuns</span>
+  <div class="seg" title="Când nu e verset pe ecran"><button id="sClock">🕒 Ceas</button><button id="sBlack">⬛ Black</button></div><button id="bLive">⛶ Proiecție</button></div>
+  <div id="nextTxt"></div><div id="hlw"></div></section>
+ <section class="pnl" id="p-thm"><h3><span>Teme și fundaluri</span><span class="tgt"><button class="mini on" id="tgMain" title="Fundalul folosit când se afișează un verset">Afișare</button><button class="mini" id="tgIdle" title="Fundalul folosit când nu e afișat nimic">Idle</button><button class="mini" id="bMore">⚙ Mai multe</button></span></h3><div class="scroll"><div id="themes"></div></div></section>
+ <section class="pnl" id="p-srch"><h3>Căutare</h3><div class="fm scroll"><input type="text" id="sq" style="width:100%" placeholder="cuvinte…">
+   <label>Interval <select id="sr"><option value="bible">Biblia</option><option value="ot">V. Testament</option><option value="nt">N. Testament</option><option value="book">Cartea curentă</option></select></label>
+   <label>Cu diacritice <input type="checkbox" id="sa"></label><label>Cuvinte întregi <input type="checkbox" id="sw"></label><label>Wildcards * ? <input type="checkbox" id="sx"></label>
+   <div class="two"><button class="go" id="bSearch">Caută</button><button id="bApx" title="Găsește versetul chiar dacă nu ții minte cuvintele exact">≈ Aproximativ</button></div></div></section>
+ <section class="pnl" id="p-hist"><h3><span>Istoric</span><span class="tgt"><button class="mini" id="jrBtn" title="Notează orele la care apar versetele și face capitole pentru video">⏱ Capitole</button><button class="mini" id="bClearHist" title="Șterge istoricul sesiunii">Șterge</button></span></h3><div class="scroll" id="hist"></div></section></div>
+<div class="stack" id="s3">
+ <section class="pnl" id="p-prog"><h3>Program</h3><div class="scroll" id="prog"></div>
+  <div class="bar2"><button id="pAdd">Adaugă</button><button id="pNew">Golește</button><button id="pLoad">Deschide</button><button id="pSave">Salvează</button></div><input type="file" id="pFile" accept=".json" hidden></section>
+ <section class="pnl" id="p-txt"><h3><span>Cântări</span><span class="tgt"><button class="mini" id="tImp" title="Importă un folder cu cântări sau câteva fișiere">Importă</button><button class="mini" id="tNew">+ Nou</button></span></h3><input id="tf" class="flt" placeholder="Caută în titluri și versuri…"><select id="tdir" class="flt" title="Folderul din care au fost importate" hidden></select><div class="scroll" id="texts"></div><input type="file" id="tFile" accept=".txt" multiple hidden><input type="file" id="tDirIn" webkitdirectory multiple hidden></section>
+ <section class="pnl" id="p-auto"><h3>AutoPlay</h3><div class="fm">
+  <label>Durată (secunde) <input type="number" id="apDur" min="1" value="8" style="width:70px"></label>
+  <label>Buclă continuă <input type="checkbox" id="apLoop" checked></label><label>Amestecă versetele <input type="checkbox" id="apShuf"></label>
+  <label>Stil tranziție <select id="apTr" data-s="transition"></select></label>
+  <label>Tranziție (ms) <input type="range" min="0" max="2000" step="50" data-s="fade"></label>
+  <button class="go" id="apPlay" style="width:100%">▶ Play</button></div></section></div></div>
+<div id="pool"></div>
+<div id="welcome"><div class="wcard" id="wcard">
+ <img class="wl" src="/logo.png" alt="Scriptora">
+ <h1>Bine ai venit în Scriptora</h1>
+ <p class="wsub">Pentru a începe, importă Biblia pe care dorești să o folosești.</p>
+ <button class="wbtn" id="wimp">Importă Biblia</button>
+ <input type="file" id="wfile" accept=".xml,application/xml,text/xml" hidden>
+ <div id="wbusy"><i class="spin"></i><span>Se validează și se importă Biblia…</span></div>
+ <div id="werr" role="alert"></div>
+ <div class="wfmt"><b>Format acceptat:</b> Zefania XML (.xml), cu toate cele 66 de cărți. Poți trage fișierul direct în această fereastră. Biblia se păstrează pe acest calculator și o poți schimba oricând din Setări → Biblie.</div>
+</div></div>
+
+<footer><span id="status"></span><span id="hint"></span></footer>
+<div id="shade"></div>
+<div id="drawer">
+ <div class="dh"><div class="dh-title"><span>⚙ Setări</span><span class="dh-badge" id="tabBadge">Afișare</span></div>
+  <input id="setSearch" type="search" placeholder="🔍 Caută în setări…"><span class="dh-r"><button class="mini" id="uUndo" title="Anulează ultima schimbare (Ctrl+Z)">↶</button><button class="mini" id="uRedo" title="Refă (Ctrl+Shift+Z)">↷</button><button id="dx" title="Închide">✕</button></span></div>
+ <div class="dbody"><div class="tabs" id="tabs"><span class="ind"></span></div><div id="panes"></div></div>
+</div>
+<script src="/js/hooks.js"></script>
+<script src="/js/zip.js"></script>
+<script src="/js/core.js"></script>
+<script src="/js/settings-schema.js"></script>
+<script src="/js/themes.js"></script>
+<script src="/js/prefs.js"></script>
+<script src="/js/settings-ui.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/dialogs.js"></script>
+<script src="/js/prefs-tabs.js"></script>
+<script src="/js/bible-library.js"></script>
+<script src="/js/translations.js"></script>
+<script src="/js/background-settings.js"></script>
+<script src="/js/browser.js"></script>
+<script src="/js/program.js"></script>
+<script src="/js/texts.js"></script>
+<script src="/js/import.js"></script>
+<script src="/js/focus.js"></script>
+<script src="/js/history.js"></script>
+<script src="/js/background-panel.js"></script>
+<script src="/js/layouts.js"></script>
+<script src="/js/keyboard.js"></script>
+<script src="/js/macros.js"></script>
+<script src="/js/arrange.js"></script>
+<script src="/js/editor.js"></script>
+<script src="/js/palette.js"></script>
+<script src="/js/qr.js"></script>
+<script src="/js/data-tab.js"></script>
+<script src="/js/sync.js"></script>
+<script src="/js/plugins.js"></script>
+<script src="/js/boot.js"></script>
+</body></html>

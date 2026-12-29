@@ -1,0 +1,8 @@
+/target/
+/dist/
+__pycache__/
+*.log
+# cheia de semnare Android nu se pune niciodată aici
+*.jks
+*.jks.parola
+*.keystore

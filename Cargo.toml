@@ -1,0 +1,25 @@
+[package]
+name = "scriptora"
+version = "3.1.0"
+edition = "2021"
+rust-version = "1.75"
+description = "Scriptora – proiecție de versete biblice: un singur executabil, fără dependențe externe"
+license = "MIT"
+build = "build.rs"
+default-run = "scriptora"
+
+[dependencies]
+# intenționat gol: doar biblioteca standard, deci se compilează oriunde, fără descărcări
+
+[features]
+# verifică pe Linux tipurile părții de Windows: cargo check --features wincheck
+wincheck = []
+# la fel pentru macOS, unde fereastra nativă nu există încă
+maccheck = []
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "unwind"
+strip = true

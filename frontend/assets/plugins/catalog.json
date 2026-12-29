@@ -1,0 +1,36 @@
+{
+ "plugins": [
+  {
+   "id": "telefon",
+   "name": "Telefon și tabletă",
+   "version": "1.3.0",
+   "author": "Scriptora",
+   "description": "Conduci proiecția de pe telefon sau tabletă: Biblia pe cărți, cântări, program, mesaje, poze, numărătoare și indicator laser cu degetul. Telefonul asociat se reconectează singur. Include și „Biblia în bancă” pentru toată sala.",
+   "file": "telefon.scriptora"
+  },
+  {
+   "id": "powerpoint",
+   "name": "Cântări din PowerPoint",
+   "version": "1.0.0",
+   "author": "Scriptora",
+   "description": "Importă cântări din fișiere .pptx și .ppt: fiecare diapozitiv devine un diapozitiv al cântării. Se ia textul, nu și imaginile.",
+   "imports": [
+    "pptx",
+    "ppt",
+    "ppsx",
+    "pps",
+    "pptm",
+    "ppsm"
+   ],
+   "file": "powerpoint.scriptora"
+  },
+  {
+   "id": "craciun",
+   "name": "Crăciun",
+   "version": "1.0.0",
+   "author": "Scriptora",
+   "description": "Ninsoare peste fundal, o temă pentru panou, trei fundaluri de iarnă și o tranziție „Fulgi”.",
+   "file": "craciun.scriptora"
+  }
+ ]
+}

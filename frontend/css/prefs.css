@@ -1,0 +1,24 @@
+/* Scriptora – butoane de acțiune, editor de aranjare, taste, teme */
+.go,.stop,.pl,.on-btn,.seg button.on{color:#fff}
+.pnl{flex:none}
+.pnl.grow{flex:1 1 0;min-height:140px}
+.card.sel{outline:2px solid var(--ac);outline-offset:-2px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);flex:none}
+#pool{display:none}
+.tt{color:#fff}
+.lrow>span{text-align:right;min-width:0}
+.lrow{display:grid;grid-template-columns:44px 1fr 84px 30px 30px 26px 110px 54px;gap:8px;align-items:center;margin:6px 0;padding:6px 10px;border-radius:10px;background:var(--card);border:1px solid var(--cardb);min-width:0}
+.lrow select{max-width:none;padding:4px}
+.lrow .mini{padding:2px 0}
+.lrow b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kbrow{display:flex;align-items:center;gap:10px;margin:6px 0;padding:7px 12px;border-radius:10px;background:var(--card);border:1px solid var(--cardb)}
+.kbrow>span{flex:1}
+.kbd{min-width:150px;font-family:ui-monospace,Consolas,monospace;background:var(--in);border:1px solid var(--elb);border-radius:7px;padding:5px 10px;text-align:center}
+.kbd.cap{border-color:var(--gd);color:var(--gd);animation:pulse 1s infinite alternate}
+@keyframes pulse{from{box-shadow:0 0 0 0 #f5c54244}to{box-shadow:0 0 0 5px #f5c54211}}
+.tgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:8px}
+#panes textarea{width:100%;background:var(--in);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:10px;font:12px ui-monospace,Consolas,monospace;resize:vertical;margin:6px 0}
+.tth{height:62px;border-radius:11px;border:2px solid transparent;cursor:pointer;display:flex;align-items:flex-end;padding:6px 9px;font-size:12px;color:#fff;text-shadow:0 1px 3px #000;transition:transform .16s,border-color .16s}
+.tth:hover{transform:translateY(-2px)}
+.tth.sel{border-color:var(--gd);box-shadow:0 0 0 2px var(--gd)}
+.sub{margin:10px 0 2px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--gd)}

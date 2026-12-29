@@ -1,0 +1,6 @@
+/* Scriptora – citirea arhivelor ZIP (pachete de pluginuri; îl pot folosi și pluginurile, prin app.unzip) */
+function unzip(buf){const d=new DataView(buf),u=new Uint8Array(buf),bad=()=>{throw new Error('Arhiva este deteriorată sau nu este un ZIP.')},files={};let e=buf.byteLength-22;while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;if(e<0)bad();
+ let p=d.getUint32(e+16,true);try{for(let i=d.getUint16(e+10,true);i>0;i--){if(d.getUint32(p,true)!==0x02014b50)bad();const n=d.getUint16(p+28,true),name=new TextDecoder().decode(u.subarray(p+46,p+46+n)).replace(/\\/g,'/');if(!name.endsWith('/'))files[name]={m:d.getUint16(p+10,true),size:d.getUint32(p+20,true),at:d.getUint32(p+42,true)};p+=46+n+d.getUint16(p+30,true)+d.getUint16(p+32,true)}}catch(x){bad()}
+ const raw=n=>{const f=files[n];if(!f)return null;const s=f.at+30+d.getUint16(f.at+26,true)+d.getUint16(f.at+28,true);return{f,b:u.subarray(s,s+f.size)}};
+ const resp=n=>{const r=raw(n);if(!r)return null;if(r.f.m===0)return new Response(r.b);if(r.f.m!==8)bad();return new Response(new Blob([r.b]).stream().pipeThrough(new DecompressionStream('deflate-raw')))};
+ return{names:Object.keys(files),async text(n){const r=resp(n);return r?r.text():null},async bytes(n){const r=resp(n);return r?new Uint8Array(await r.arrayBuffer()):null}}}

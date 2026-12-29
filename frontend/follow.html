@@ -1,0 +1,18 @@
+<!doctype html><html lang="ro" translate="no"><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Scriptora – Biblia în bancă</title><link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/css/phone.css">
+<body class="follow"><header><img src="/logo.png" alt=""><select id="bib" aria-label="Traducerea"></select><button id="sm" aria-label="Litere mai mici">A−</button><button id="bg" aria-label="Litere mai mari">A+</button><button id="th" aria-label="Lumină sau întuneric">◐</button></header>
+<main><h1 id="lab"></h1><div id="tx"></div><p id="wait">Versetul de pe ecran va apărea aici.</p></main>
+<script>
+const $=s=>document.querySelector(s),ls={g:(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let size=+ls.g('fs',22),bib=ls.g('bib',''),sig='',n=0;
+const look=()=>{document.body.style.setProperty('--fs',size+'px');document.body.classList.toggle('light',ls.g('th','')==='l')};look();
+$('#sm').onclick=()=>{size=Math.max(14,size-2);ls.s('fs',size);look()};$('#bg').onclick=()=>{size=Math.min(56,size+2);ls.s('fs',size);look()};$('#th').onclick=()=>{ls.s('th',ls.g('th','')==='l'?'d':'l');look()};
+async function load(){const k=++n;let r;try{r=await(await fetch('/api/follow?bible='+encodeURIComponent(bib))).json()}catch(e){return}if(k!==n)return;
+ const o=$('#bib'),s=JSON.stringify(r.bibles);if(s!==sig){sig=s;o.textContent='';const a=document.createElement('option');a.value='';a.textContent='Ca pe ecran';o.append(a);r.bibles.forEach(b=>{const x=document.createElement('option');x.value=b.id;x.textContent=b.name;o.append(x)});if(!r.bibles.some(b=>b.id===bib))bib='';o.value=bib}
+ /* textul rămâne pe telefon și după ce dispare de pe ecran, ca să poată fi recitit */
+ if(r.visible){$('#lab').textContent=r.label;$('#tx').textContent=r.text;$('#wait').hidden=true}document.body.classList.toggle('off',!r.visible)}
+$('#bib').onchange=e=>{bib=e.target.value;ls.s('bib',bib);load()};
+const es=new EventSource('/api/events');es.onmessage=load;es.addEventListener('plugins',()=>location.reload());
+if('wakeLock'in navigator)navigator.wakeLock.request('screen').catch(()=>{});
+</script>
+<script>const PAGE='follow'</script><script src="/js/hooks.js"></script><script src="/js/plugins-phone.js"></script></body></html>

@@ -1,0 +1,68 @@
+/* Scriptora – sugestii, scene, paletă, editor vizual, aranjare, telefon, butoane, animații */
+header{position:relative;z-index:12}
+#qw{position:relative;flex:1;max-width:560px}#qw #q{width:100%;max-width:none}
+#sug{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--pn);border:1px solid var(--ln);border-radius:14px;box-shadow:0 18px 50px #000b;padding:6px;animation:sgin .14s ease}#sug[hidden]{display:none}@keyframes sgin{from{opacity:0;transform:translateY(-4px)}}
+.sgr{display:flex;gap:10px;padding:8px 10px;border-radius:9px;cursor:pointer;align-items:baseline}.sgr:hover{background:var(--el)}.sgr b{color:var(--gd);white-space:nowrap;font-weight:600}.sgr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mu2)}
+#scenes{display:flex;gap:6px;flex:0 1 auto;margin-left:auto;overflow-x:auto;scrollbar-width:none;padding:2px}#scenes::-webkit-scrollbar{display:none}
+.chip{border-radius:999px;padding:4px 12px;font-size:12.5px;white-space:nowrap;max-width:none;flex:none}.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.ic{padding:6px 10px;font-size:15px}.ic.on{background:var(--ac);border-color:var(--ac);color:#fff}
+#status{transition:color .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#status.bad{color:#ff9aa6}#status.flash{animation:flash .5s ease}@keyframes flash{from{color:var(--gd)}}
+#hint{margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* butoanele din Control au mărime fixă, aleasă de utilizator */
+.ctl{overflow:auto}.ctl button{flex:0 0 auto;width:var(--bw,104px);min-height:var(--bh,36px);padding:4px 5px;font-size:13.5px;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#p-ctl .go{width:calc(2*var(--bw,104px) + 8px)}#p-ctl .mac{border-color:var(--gd)}
+/* monitor */
+#nextTxt{padding:0 12px 8px;font-size:12.5px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:1.6em}body.nonext #nextTxt,body.nowords #hlw{display:none}
+#hlw{border-top:1px solid var(--ln);padding:5px 12px;height:54px;overflow:auto;font-size:13px;line-height:1.65;flex:none}.two{display:flex;gap:6px;margin-top:8px}.two button{flex:1;max-width:none;padding:6px 4px;white-space:nowrap}.pnl.grow{min-height:120px}#hlw .hint{margin:0}
+.fw{padding:1px 2px;border-radius:4px;cursor:pointer;transition:background .12s}.fw:hover{background:var(--el)}.fw.hl{background:var(--gd);color:#1b1205}
+.score{font-size:11px;color:var(--mu)}.card.on .score{color:#4a2c00}.ct.lines{white-space:pre-line}
+.flt{margin:8px;background:var(--in);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:6px 9px;font:inherit;min-width:0;flex:none}
+.pi>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ib{display:flex;gap:4px;flex:none}.pi.over{box-shadow:inset 0 2px 0 var(--gd)}.hint.pad{padding:8px 10px}
+.fm.scroll{min-height:0;padding:6px 12px}.fm label{margin:5px 0}.fm .go,.bar2 button{max-width:none}.bar2{flex-wrap:nowrap;gap:5px}.bar2 button{font-size:12.5px;padding:6px 3px}.pnl>h3 .mini{white-space:nowrap}.pnl>h3{gap:6px;white-space:nowrap}#rel>.hint{padding:6px 8px;margin:0}
+.ri{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:9px;cursor:pointer}.ri:hover{background:var(--el)}.rt{flex:1;min-width:0;display:flex;gap:8px}.rt b{color:var(--gd);white-space:nowrap;font-weight:600}.rt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mu2)}
+/* setări */
+.dh-r{display:flex;gap:6px;align-items:center}
+.urow{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--cardb);border-radius:12px;margin:6px 0;background:var(--card);flex-wrap:wrap}.urow>b{flex:1;min-width:110px;font-weight:600;overflow-wrap:anywhere}.urow>input{flex:1}.uact{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11.5px;color:var(--mu)}.num2{color:var(--gd);font-weight:700}.ucreate{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.ucreate input{flex:1;min-width:150px}.ucreate button{max-width:none}
+.scard input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.fbtn{flex:none!important;background:var(--el);border:1px solid var(--elb);border-radius:8px;padding:5px 12px;font-size:12.5px!important;cursor:pointer}.fbtn:hover{background:var(--elh)}.scard:focus-within .fbtn{border-color:var(--ac)}.scard{position:relative;cursor:pointer}#panes .pane button{max-width:none}.tabs{gap:3px}.tab{padding:7px 12px}#panes label.wide1{grid-column:1/-1;flex-direction:column;align-items:stretch}#panes .bgbody{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}#panes .bgbody .gal{grid-column:1/-1}
+#panes>.pane>div>label.scard{margin:7px 0}#panes>.pane>div .bgbody label.scard{margin:0}@media(max-width:760px){#panes .bgbody{grid-template-columns:1fr}}
+.mbox{border:1px solid var(--cardb);background:var(--card);border-radius:12px;padding:10px 12px;margin:8px 0}.mbox .brow{align-items:center}.mbox input{flex:1}.mbox .kbd{min-width:110px}
+.qrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:10px 0}.qrc{border:1px solid var(--cardb);background:var(--card);border-radius:14px;padding:14px;text-align:center}.qrc h4{margin:0 0 10px;font-size:16px}.qr{border-radius:8px;display:block;margin:0 auto 10px;max-width:100%;image-rendering:pixelated}
+code{font:13px ui-monospace,Consolas,monospace;color:var(--gd);user-select:all}.pin{font-weight:700;font-size:18px;margin-top:6px;letter-spacing:.06em}
+/* dialoguri cu text */
+.dlg input[type=text]{width:100%;margin-bottom:10px;font-size:15px;padding:9px 11px}.dlg.wide{width:min(620px,100%)}.dlg textarea{width:100%;background:var(--in);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:11px;font:14px/1.5 inherit;font-family:inherit;resize:vertical;margin-bottom:10px}.drow .hint{margin:0 auto 0 0;align-self:center}
+/* paleta */
+#pal{align-items:flex-start;padding-top:12vh}.palb{width:min(600px,100%);background:var(--pn);border:1px solid var(--ln);border-radius:16px;box-shadow:0 24px 70px #000b;overflow:hidden;animation:wrise .2s ease}.palb input{width:100%;border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:14px 18px;font-size:17px;outline:none}
+.pall{max-height:46vh;overflow:auto;padding:6px}.palr{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:9px;cursor:pointer}.palr b{font-weight:500;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.palr span{font-size:12px;color:var(--mu)}.palr kbd{font:12px ui-monospace,monospace;color:var(--gd)}.palr.on{background:var(--el)}
+/* editorul vizual */
+.edo{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;animation:wfade .18s}.edbar{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--ln);flex-wrap:wrap}.edbar .go{margin-left:auto}
+.edw{flex:1;min-height:0;display:flex;gap:14px;padding:12px;align-items:flex-start;justify-content:center;flex-wrap:nowrap}.edst{position:relative;overflow:hidden;background:#000;border-radius:10px;flex:none;box-shadow:0 0 0 1px var(--ln)}.edst iframe{border:0;width:1280px;transform-origin:0 0;pointer-events:none;position:absolute;left:0;top:0}
+.edg{position:absolute;inset:0;touch-action:none}.edb{position:absolute;border:2px solid var(--ac);border-radius:4px;cursor:move;box-shadow:0 0 0 1px #0008;touch-action:none}.edb i{position:absolute;width:16px;height:16px;background:#fff;border:2px solid var(--ac);border-radius:50%}
+.edb .nw{left:-9px;top:-9px;cursor:nwse-resize}.edb .ne{right:-9px;top:-9px;cursor:nesw-resize}.edb .sw{left:-9px;bottom:-9px;cursor:nesw-resize}.edb .se{right:-9px;bottom:-9px;cursor:nwse-resize}
+.edb[style*="left: 0%"] .nw,.edb[style*="left: 0%"] .sw{left:2px}.edb[style*="top: 0%"] .nw,.edb[style*="top: 0%"] .ne{top:2px}.edb.max-r .ne,.edb.max-r .se{right:2px}.edb.max-b .sw,.edb.max-b .se{bottom:2px}
+.eg{position:absolute;background:var(--gd)}.eg.v{top:0;bottom:0;width:1px}.eg.h{left:0;right:0;height:1px}
+.edside{width:286px;flex:none;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:7px}.edside .scard{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 11px;border-radius:11px;background:var(--card);border:1px solid var(--cardb);font-size:13px}.edside input[type=range]{width:96px;accent-color:var(--ac)}.edside select,.edside input[type=text]{max-width:140px}
+input[type=color]{width:44px;height:30px;border:1px solid var(--ln);border-radius:8px;background:none;padding:2px;cursor:pointer}
+@media(max-width:900px){.edw{flex-direction:column;align-items:center;overflow:auto}.edside{width:100%;max-height:none;flex:none}}
+/* aranjarea panourilor */
+.pnl{position:relative}body.arr .pnl{cursor:grab;outline:1px dashed var(--ac);outline-offset:-2px}body.arr .pnl>*:not(.ah){pointer-events:none;opacity:.45}.pnl.moving{opacity:.4}.drop{box-shadow:0 0 0 3px var(--gd)!important}body.arr .stack{min-height:120px;border-radius:var(--r)}
+.ah{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:3;text-align:center}.ah b{background:var(--pn);padding:3px 12px;border-radius:999px;font-size:13px}.as{position:absolute;left:0;right:0;bottom:0;height:12px;cursor:ns-resize;touch-action:none}.as::after{content:'';position:absolute;left:50%;bottom:3px;width:46px;height:4px;margin-left:-23px;border-radius:4px;background:var(--ac)}
+#arrBar{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);z-index:15;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:10px 14px;box-shadow:0 18px 50px #000b;max-width:94vw;font-size:13px}
+/* cât de multă mișcare */
+body[data-anim=off] *,body[data-anim=off] *::before,body[data-anim=off] *::after{animation:none!important;transition:none!important}
+body[data-anim=less] .pane.on>*,body[data-anim=less] .wl{animation:none!important}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+@media(max-width:820px){#scenes,#bArr,#bPal{display:none}#qw{max-width:none}#sug{position:fixed;left:8px;right:8px;top:58px}.dlg textarea{font-size:16px}#p-rel{order:4}#p-txt{order:6}#p-txt .scroll,#p-rel .scroll{max-height:220px}#bEdit{display:inline-block}}
+/* porumbelul este alb: pe temele luminoase se întunecă, altfel nu s-ar vedea */
+html.light .logo img,html.light .wl{filter:brightness(.22)}html.light #status.bad{color:#b3261e}
+/* pluginuri */
+.plug{border:1px solid var(--cardb);background:var(--card);border-radius:13px;padding:11px 14px;margin:8px 0}.ph{display:flex;gap:12px;align-items:center}.pt{flex:1;min-width:0}.pt b{display:block;font-size:15px}.pt small{color:var(--mu)}.pt p{margin:5px 0 0;font-size:13px;color:var(--mu2);line-height:1.45}.pt .perr{color:#ff9aa6}html.light .pt .perr{color:#b3261e}.plug .uact{margin-top:9px;align-items:center}.popt{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:760px){.popt{grid-template-columns:1fr}}.mlink{color:var(--ac);font-size:12.5px}
+.pc{padding:8px 10px}#safeBar{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);z-index:16;display:flex;gap:10px;align-items:center;background:var(--pn);border:1px solid var(--gd);border-radius:14px;padding:9px 14px;box-shadow:0 18px 50px #000b;font-size:13px;max-width:94vw}
+/* cântări: strofele pe două coloane când este loc, ca să se vadă toată cântarea */
+#p-txt.grow{flex-grow:2;min-height:210px}#list.song{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));align-content:start}#cPrev[hidden],#cNext[hidden]{display:inline-block;visibility:hidden}
+/* importul de cântări */
+select.flt{max-width:none;margin-top:0}select.flt[hidden]{display:none}.ibar{height:6px;border-radius:6px;background:var(--in);overflow:hidden;margin-bottom:14px}.ibar i{display:block;height:100%;width:0;border-radius:6px;background:var(--ac);transition:width .12s linear}
+/* bare de derulare subțiri, fără săgeți */
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}::-webkit-scrollbar-thumb{background:var(--elb);border-radius:10px;border:2.5px solid transparent;background-clip:padding-box}::-webkit-scrollbar-thumb:hover{background:var(--mu);border:2.5px solid transparent;background-clip:padding-box}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--elb) transparent}}

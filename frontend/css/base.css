@@ -1,0 +1,23 @@
+/* Scriptora – variabile, corp, antet, câmpuri, butoane */
+:root{--bg:#0a1120;--pn:#101a2f;--ln:#22314f;--ac:#3d8bff;--gd:#f5c542;--tx:#e6ebf5;--mu:#8190ae;--in:#0a1120;--el:#1b2b4b;--elh:#25396a;--elb:#2c4170;--h1:#1b3a76;--h2:#14264a;--h3t:#cfe0ff;--card:#14213b;--cardb:#1d2d4d;--cardh:#192b4d;--verbg:#0d2a52;--vert:#bcd7ff;--glow:#14254a;--mu2:#b9c3d9;--r:14px;--gap:10px}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 20% -10%,var(--glow),transparent),var(--bg);color:var(--tx);font:var(--fs,14px)/1.35 var(--ff,"Segoe UI",system-ui,-apple-system,sans-serif);height:100vh;height:100dvh;display:grid;grid-template-rows:54px 1fr 26px;overflow:hidden}
+header{display:flex;gap:12px;align-items:center;padding:0 16px}
+.logo{font-weight:800;font-size:18px;color:var(--gd);white-space:nowrap}
+#q{flex:1;max-width:560px;font-size:18px;padding:8px 16px;border-radius:999px;border:2px solid var(--ln);background:var(--in);color:var(--tx);outline:none;transition:border-color .2s,box-shadow .2s}
+#q:focus{border-color:var(--ac);box-shadow:0 0 0 4px #3d8bff33}
+button,select,input[type=file]{font:inherit;background:var(--el);color:var(--tx);border:1px solid var(--elb);border-radius:8px;padding:6px 12px;cursor:pointer;max-width:200px;transition:background .15s,transform .1s,border-color .15s}
+button:hover{background:var(--elh)}
+button:active{transform:scale(.97)}
+.go{background:#1f6f3f;border-color:#2c9a58}
+.go:hover{background:#27874d}
+.stop{background:#7a2330;border-color:#a8374a}
+.stop:hover{background:#93293a}
+.ghost{background:transparent}
+.mini{padding:2px 8px;font-size:12px}
+.on-btn{background:var(--ac);border-color:var(--ac)}
+.seg{display:flex}
+.seg button{border-radius:0}
+.seg button:first-child{border-radius:8px 0 0 8px}
+.seg button:last-child{border-radius:0 8px 8px 0}
+.seg button.on{background:var(--ac);border-color:var(--ac);color:#fff}

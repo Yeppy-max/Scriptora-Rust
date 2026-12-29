@@ -1,0 +1,8 @@
+/* Scriptora – atenția sălii: evidențierea cuvintelor cu un click, citire împreună, mod memorare */
+let fSt={text:'',hl:[],mask:0,read:null};
+function renderFocus(){const b=$('#hlw');if(!b)return;const on=last.visible&&fSt.text;b.textContent='';$('#p-mon').classList.toggle('live',!!last.visible);if(!on){b.append(mk('span','hint','Când un text e pe ecran, click pe un cuvânt de aici îl evidențiază în sală.'));return}
+ fSt.text.split(/\s+/).filter(Boolean).forEach((w,i)=>{const s=mk('span','fw'+(fSt.hl.includes(i)?' hl':''),w);s.dataset.i=i;b.append(s,' ')})}
+function focusFrom(st){fSt={text:st.visible?st.text:'',hl:st.hl||[],mask:st.mask||0,read:st.read};$('#bRead').classList.toggle('on-btn',!!st.read&&Date.now()-st.read.t0<600000);$('#bMem').textContent=st.mask?'🧠 '+st.mask+'%':'🧠 Memorare';$('#bMem').classList.toggle('on-btn',!!st.mask)}
+function toggleWord(i,range){let h=fSt.hl.slice();if(range&&h.length){const a=h[h.length-1];for(let k=Math.min(a,i);k<=Math.max(a,i);k++)if(!h.includes(k))h.push(k)}else h=h.includes(i)?h.filter(x=>x!==i):[...h,i];fSt.hl=h;postJson('/api/state',{hl:h});renderFocus()}
+function readTogether(){if(!last.visible){say('Proiectează mai întâi un text');return}const on=fSt.read;postJson('/api/state',{read:on?null:{wpm:STS.readWpm||110}});say(on?'Citire oprită':'Citire împreună: '+(STS.readWpm||110)+' cuvinte/minut (Setări → Text)')}
+function memorize(){if(!last.visible){say('Proiectează mai întâi un text');return}const s=[0,20,40,60,80,100],n=s[(s.indexOf(fSt.mask)+1)%s.length]||0;postJson('/api/state',{mask:n});say(n?'Memorare: '+n+'% din cuvinte ascunse – apasă din nou pentru mai mult':'Toate cuvintele sunt vizibile')}

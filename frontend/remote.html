@@ -1,0 +1,31 @@
+<!doctype html><html lang="ro" translate="no"><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Scriptora – Telecomandă</title><link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/css/phone.css">
+<body><header><img src="/logo.png" alt=""><b>Telecomandă</b><span id="st" class="dot"></span></header>
+<form id="pinf" hidden><p>Scrie PIN-ul afișat pe calculator.</p><input id="pin" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="PIN"><button class="go">Intră</button><p id="pe" role="alert"></p></form>
+<main id="m" hidden>
+ <section id="now"><small id="lab">Nimic pe ecran</small><p id="tx"></p></section>
+ <form id="sf"><input id="s" type="search" autocomplete="off" placeholder="ps 23 1 sau cuvinte"><button class="go">Caută</button></form>
+ <div id="res"></div>
+ <p id="msg" role="status"></p>
+</main>
+<nav id="nav" hidden><button data-c="prev" class="big">▲<span>Înapoi</span></button><button data-c="next" class="big">▼<span>Înainte</span></button><button data-c="show" class="go">▶<span>Arată</span></button><button data-c="hide" class="stop">■<span>Ascunde</span></button><button data-c="read">📖<span>Citire</span></button><button data-c="mask">🧠<span>Memorare</span></button><button data-c="clock">🕒<span>Ceas</span></button><button data-c="black">⬛<span>Negru</span></button></nav>
+<script>
+const $=s=>document.querySelector(s);let pin='';
+const hp=/pin=(\d{6})/.exec(location.hash);if(hp){pin=hp[1];history.replaceState(null,'',location.pathname)}else try{pin=sessionStorage.getItem('pin')||''}catch(e){}
+const call=async(u,o)=>{try{const r=await fetch(u,Object.assign({},o,{headers:Object.assign({'X-Scriptora-Pin':pin},o&&o.body?{'Content-Type':'application/json'}:{})}));const j=await r.json();if(r.status===403)gate(j.error);return j}catch(e){return{ok:false,type:'error',error:'Calculatorul nu răspunde.',msg:'Calculatorul nu răspunde.'}}};
+function gate(m){$('#pinf').hidden=false;$('#m').hidden=$('#nav').hidden=true;$('#pe').textContent=m||''}
+function enter(){$('#pinf').hidden=true;$('#m').hidden=$('#nav').hidden=false;try{sessionStorage.setItem('pin',pin)}catch(e){}}
+const say=m=>{$('#msg').textContent=m||''};
+async function check(){const r=await call('/api/lookup?q=gen%201%201');if(r.ok===false&&r.code)gate(r.error);else enter()}
+$('#pinf').onsubmit=e=>{e.preventDefault();pin=$('#pin').value.trim();check()};
+async function send(c,ref){if(navigator.vibrate)navigator.vibrate(12);const r=await call('/api/remote',{method:'POST',body:JSON.stringify(ref?{cmd:c,ref}:{cmd:c})});say(r.ok?'':r.error)}
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>send(b.dataset.c));
+$('#sf').onsubmit=async e=>{e.preventDefault();const v=$('#s').value.trim();if(!v)return;const r=await call('/api/lookup?q='+encodeURIComponent(v)),l=$('#res');l.textContent='';say('');
+ const row=(t,x,ref)=>{const b=document.createElement('button'),a=document.createElement('b'),p=document.createElement('span');b.className='r';a.textContent=t;p.textContent=x;b.append(a,p);b.onclick=()=>send('show',ref);l.append(b)};
+ if(r.type==='ref'){const nm=r.bookName+' '+r.chapter+':';if(r.to)row(nm+r.verse+'-'+r.to,'Intervalul întreg',{book:r.book,chapter:r.chapter,verse:r.verse,to:r.to});r.verses.filter(y=>y[0]>=r.verse).slice(0,12).forEach(y=>row(nm+y[0],y[1],{book:r.book,chapter:r.chapter,verse:y[0]}))}
+ else if(r.results)r.results.slice(0,30).forEach(x=>row(x.bookName+' '+x.chapter+':'+x.verse,x.text,{book:x.book,chapter:x.chapter,verse:x.verse}));else say(r.msg||r.error);$('#s').blur()};
+const es=new EventSource('/api/events');es.addEventListener('plugins',()=>location.reload());es.onopen=()=>$('#st').classList.add('on');es.onerror=()=>$('#st').classList.remove('on');
+es.onmessage=e=>{const s=JSON.parse(e.data);$('#lab').textContent=s.visible?s.label:'Nimic pe ecran';$('#tx').textContent=s.visible?s.text:'';$('#now').classList.toggle('on',s.visible)};
+pin?check():gate();
+</script>
+<script>const PAGE='remote'</script><script src="/js/hooks.js"></script><script src="/js/plugins-phone.js"></script></body></html>
