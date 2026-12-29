@@ -66,3 +66,5 @@ xvfb-run -a -s "-screen 0 1280x1000x24" python3 tests/test_mobil.py  # interfaț
 python3 tests/test_android.py                                        # partea de Android, pe un Android simulat (cere JDK 17+ și gcc)
 bash pack.sh && xvfb-run -a python3 tests/test_pack.py               # AppImage
 ```
+
+Pe GitHub, Actions → Emulator → Run workflow instalează APK-ul pe un Android 14 adevărat, în emulator, și îl folosește: Biblie, cântări, tastatură, al doilea ecran (`tests/emulator.py`).

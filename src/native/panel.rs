@@ -332,7 +332,7 @@ impl Panel {
         self.ui.wake(0);
     }
     pub fn focus_search(&mut self) {
-        if self.mob.is_some() && self.ui.focus != id("q") && !self.q.is_empty() {
+        if self.mob.is_some() && self.ui.focus != id("q") {
             return; // pe telefon tastatura nu apare neîntrebată
         }
         let n = self.q.len();
