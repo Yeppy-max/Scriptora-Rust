@@ -25,8 +25,8 @@ def look(name, what=None, t=12):
         w = words(shot(name))
         if what is None or re.search(what, text(w)) or time.time() > e: return w
         time.sleep(1)
-def tap(w, what, last=False):
-    q = [k for k in w if re.search(what, k[0])]
+def tap(w, what, last=False, below=0):
+    q = [k for k in w if re.search(what, k[0]) and k[2] > below]
     if not q: ok("găsesc „%s” pe ecran" % what, False, text(w)); return False
     k = q[-1 if last else 0]; adb("input", "tap", str(int(k[1] + k[3] / 2)), str(int(k[2] + k[4] / 2))); time.sleep(1); return True
 def alive(): return adb("pidof", P).strip()
@@ -41,7 +41,9 @@ print("      ecranul de pornire:", text(words(shot("lansator")))[:200]); r = sub
 adb("logcat", "-c"); r = adb("am", "start", "-W", "-n", P + "/.MainActivity"); ok("pornește", "Status: ok" in r, r); time.sleep(4)
 w = look("pornire", "(?i)bine ai venit|Biblia"); ok("se vede prima pagină", re.search("(?i)bine ai venit|Alege", text(w)), text(w)); pid = alive(); ok("programul trăiește", pid)
 r = adb("am", "start", "-a", "android.intent.action.VIEW", "-d", "file:///data/local/tmp/Biblia.xml", "-t", "text/xml", "-n", P + "/.MainActivity"); w = look("biblia", "Geneza|Exodul", 25); ok("importă Biblia și arată cărțile", re.search("Geneza|Exodul", text(w)), text(w)); ok("tastatura nu se deschide singură", not ime())
-if tap(w, "Geneza"): w = look("capitole"); tap(w, "^1$"); w = look("versete", "Geneza 1|Prob"); ok("versetele capitolului", len(re.findall("Prob", text(w))) > 2, text(w)); tap(w, "Prob", True); w = look("proiectat", "Ascunde"); ok("versetul atins e pregătit pentru proiecție", re.search("Ascunde", text(w)), text(w))
+if tap(w, "Geneza"):
+    w = look("capitole"); g = [k for k in w if "Geneza" in k[0]]; tap(w, "^1$", below=g[0][2] + 40 if g else 300);   # nu „1” din „ps 23 1”, scris în căutare
+    w = look("versete", "Geneza 1|Prob"); ok("versetele capitolului", len(re.findall("Prob", text(w))) > 2, text(w)); tap(w, "Prob", True); w = look("proiectat", "Ascunde"); ok("versetul atins e pregătit pentru proiecție", re.search("Ascunde", text(w)), text(w))
 print("== al doilea ecran (simulat de Android)"); adb("settings", "put", "global", "overlay_display_devices", "1280x720/213"); time.sleep(5); w = look("doua-ecrane"); d = adb("dumpsys", "window", "windows"); D = adb("dumpsys", "display")
 win = [l.strip() for l in d.splitlines() if P in l and "Window #" in l]; ok("proiecția s-a deschis singură pe el", len(win) >= 2, lambda: (win, re.findall(r"DisplayDeviceInfo\{[^\n]{0,300}", D))); ok("programul trăiește", alive() == pid, alive())
 s = adb("dumpsys", "SurfaceFlinger", "--list"); print("      suprafețe:", [l for l in s.splitlines() if P in l or "Overlay" in l or "resentation" in l][:12])

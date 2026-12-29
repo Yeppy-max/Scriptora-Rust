@@ -404,6 +404,9 @@ impl Panel {
         if !many {
             if let Some(l) = &last {
                 self.open_song(l, false);
+                if self.mob.is_some() {
+                    self.settle(); // pe telefon: pagina cântării, oriunde erai
+                }
             }
             if let Some(b) = g.bad.first() {
                 return self.dlg("Importul nu a reușit", b, vec![btn("Am înțeles", Kind::Go)], |_, _| {});

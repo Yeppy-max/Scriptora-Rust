@@ -51,7 +51,7 @@ impl Panel {
         Some(&self.mons.1).filter(|m| !m.is_empty()).map(|m| show::place(m, (m[0].x, m[0].y))).filter(|p| p.full).map(|p| (p.w, p.h))
     }
     /// Pagina în care se vede ce tocmai s-a deschis.
-    fn settle(&mut self) {
+    pub fn settle(&mut self) {
         let song = self.mode == Mode::Text;
         let last = self.items.first().filter(|_| self.mode == Mode::Chapter).map(|i| (i.book.clone(), i.chapter, self.items.get(self.idx.max(0) as usize).map(|i| i.v as i64).unwrap_or(1)));
         let m = self.m();
