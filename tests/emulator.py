@@ -11,8 +11,13 @@ def shot(name):
 def words(f):
     """Cuvintele de pe ecran și locul lor. Textul e deschis pe fond închis, deci imaginea se inversează."""
     subprocess.run(["convert", f, "-colorspace", "Gray", "-negate", "-resize", "150%", "/tmp/o.png"], check=True)
-    t = sh("tesseract", "/tmp/o.png", "-", "-l", "ron", "--psm", "11", "tsv").decode()
+    r = subprocess.run(["tesseract", "/tmp/o.png", "-", "-l", "ron", "--psm", "11", "tsv"], capture_output=True, text=True); t = r.stdout
+    if r.returncode or len(t.splitlines()) < 3: print("      OCR:", r.returncode, r.stderr.strip()[:300], "|", len(t), "|", picture(f), flush=True)
     return [(r["text"], int(r["left"]) / 1.5, int(r["top"]) / 1.5, int(r["width"]) / 1.5, int(r["height"]) / 1.5) for r in csv.DictReader(io.StringIO(t), delimiter="\t", quoting=csv.QUOTE_NONE) if r["text"] and r["text"].strip()]
+def picture(f):
+    """Imaginea pe scurt, pentru jurnal: mărimea, media, câte culori și o schiță de 36 pe 40 de caractere."""
+    i = sh("identify", "-format", "%wx%h media %[fx:mean] culori %k", f).decode(); b = sh("convert", f, "-resize", "36x40!", "-colorspace", "Gray", "-depth", "8", "gray:-")
+    return i + "\n" + "\n".join("        |" + "".join(" .:-=+*#%@"[min(9, c * 10 // 256)] for c in b[y * 36:y * 36 + 36]) + "|" for y in range(40)) + "\n        colț " + sh("convert", f, "-crop", "1x4+500+600", "txt:-").decode().replace("\n", " ")
 def text(w): return " ".join(q[0] for q in w)
 def look(name, what=None, t=12):
     e = time.time() + t
@@ -31,9 +36,9 @@ demo_bible.build("/tmp/Biblia.xml", "Traducerea Unu"); open("/tmp/Cantare de pro
 for f in ("Biblia.xml", "Cantare de proba.txt"): subprocess.run(["adb", "push", "/tmp/" + f, "/data/local/tmp/" + f.replace(" ", "_")], check=True, capture_output=True)
 adb("chmod", "644", "/data/local/tmp/Biblia.xml", "/data/local/tmp/Cantare_de_proba.txt")
 print("==", adb("getprop", "ro.build.version.release").strip(), adb("wm", "size").strip(), adb("wm", "density").strip())
-r = subprocess.run(["adb", "install", "-r", sorted(glob.glob("dist/Scriptora-Android-*.apk"))[-1]], capture_output=True, text=True); ok("se instalează", "Success" in r.stdout, r.stdout + r.stderr)
+print("      ecranul de pornire:", text(words(shot("lansator")))[:200]); r = subprocess.run(["adb", "install", "-r", sorted(glob.glob("dist/Scriptora-Android-*.apk"))[-1]], capture_output=True, text=True); ok("se instalează", "Success" in r.stdout, r.stdout + r.stderr)
 adb("logcat", "-c"); r = adb("am", "start", "-W", "-n", P + "/.MainActivity"); ok("pornește", "Status: ok" in r, r); time.sleep(4)
-w = look("pornire", "(?i)bine ai venit|Biblia"); ok("se vede prima pagină", re.search("(?i)bine ai venit|Alege", text(w)), text(w)); pid = alive(); ok("programul trăiește", pid)
+w = look("pornire", "(?i)bine ai venit|Biblia"); print("      ", picture(sorted(glob.glob("capturi/*.png"))[-1])); ok("se vede prima pagină", re.search("(?i)bine ai venit|Alege", text(w)), text(w)); pid = alive(); ok("programul trăiește", pid)
 r = adb("am", "start", "-a", "android.intent.action.VIEW", "-d", "file:///data/local/tmp/Biblia.xml", "-t", "text/xml", "-n", P + "/.MainActivity"); w = look("biblia", "Geneza|Exodul", 25); ok("importă Biblia și arată cărțile", re.search("Geneza|Exodul", text(w)), text(w))
 if tap(w, "Geneza"): w = look("capitole"); tap(w, "^1$"); w = look("versete", "început|1"); ok("versetele capitolului", len(w) > 15, text(w))
 print("== al doilea ecran (simulat de Android)"); adb("settings", "put", "global", "overlay_display_devices", "1280x720/213"); time.sleep(5); w = look("doua-ecrane"); d = adb("dumpsys", "window", "windows"); D = adb("dumpsys", "display")
