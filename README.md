@@ -33,7 +33,7 @@ bash android/apk.sh               # dist/Scriptora-Android-<versiune>.apk
 bash android/apk.sh --instaleaza  # și pe telefonul legat prin cablu, cu „Depanare USB” pornită
 ```
 
-Pe Arch, întâi: `sudo pacman -S rustup jdk17-openjdk unzip && rustup default stable`. Fără unelte pe calculator: `android/apk.yml` face APK-ul pe GitHub (pașii sunt scriși în el).
+Pe Arch, întâi: `sudo pacman -S rustup jdk17-openjdk unzip && rustup default stable`. Fără unelte pe calculator: pe GitHub, Actions → APK → Run workflow.
 
 Cum ajunge pe proiector (butonul din dreapta sus):
 
